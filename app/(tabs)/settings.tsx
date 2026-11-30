@@ -122,6 +122,7 @@ export default function SettingsScreen() {
     const [clearConfirmVisible, setClearConfirmVisible] = useState(false);
     const [scanResultVisible, setScanResultVisible] = useState(false);
     const [scanResultCount, setScanResultCount] = useState(0);
+    const [scanResultCategories, setScanResultCategories] = useState<string[]>([]);
     const [scanning, setScanning] = useState(false);
     const [mediaPermission, setMediaPermission] = useState<"granted" | "denied" | "undetermined" | null>(null);
     const [howToUseVisible, setHowToUseVisible] = useState(false);
@@ -192,6 +193,7 @@ export default function SettingsScreen() {
         const res = await scanNow();
         setScanning(false);
         setScanResultCount(res.added);
+        setScanResultCategories(res.categories ?? []);
         setScanResultVisible(true);
         // Tarama tamamlandıktan sonra reklam göster (frekans kurallarına uyarsa)
         setTimeout(() => { showInterstitialAd(); }, 800);
@@ -630,6 +632,7 @@ export default function SettingsScreen() {
                 <ScanResultModal
                     visible={scanResultVisible}
                     count={scanResultCount}
+                    categories={scanResultCategories}
                     onClose={() => setScanResultVisible(false)}
                 />
 
@@ -982,10 +985,12 @@ const dc = StyleSheet.create({
 function ScanResultModal({
     visible,
     count,
+    categories,
     onClose,
 }: {
     visible: boolean;
     count: number;
+    categories: string[];
     onClose: () => void;
 }) {
     const { t } = useTranslation();
@@ -1015,6 +1020,13 @@ function ScanResultModal({
     if (!visible) return null;
 
     const found = count > 0;
+    // Bulunanların kategori dağılımı, çoktan aza
+    const summary = Object.entries(
+        categories.reduce<Record<string, number>>((acc, key) => {
+            acc[key] = (acc[key] ?? 0) + 1;
+            return acc;
+        }, {})
+    ).sort((a, b) => b[1] - a[1]);
 
     return (
         <Modal transparent animationType="none" visible={visible} onRequestClose={onClose}>
@@ -1034,6 +1046,16 @@ function ScanResultModal({
                                 ? t("settings.scanFound", { count })
                                 : t("settings.scanNotFound")}
                         </Text>
+                        {summary.length > 0 && (
+                            <View style={sr.summary}>
+                                {summary.map(([key, n]) => (
+                                    <View key={key} style={sr.summaryRow}>
+                                        <Text style={sr.summaryLabel}>{t(`categories.${key}`)}</Text>
+                                        <Text style={sr.summaryCount}>{n}</Text>
+                                    </View>
+                                ))}
+                            </View>
+                        )}
                         <Pressable
                             style={({ pressed }) => [sr.btn, pressed && sr.btnPressed]}
                             onPress={onClose}
@@ -1048,6 +1070,17 @@ function ScanResultModal({
 }
 
 const sr = StyleSheet.create({
+    summary: {
+        alignSelf: "stretch",
+        backgroundColor: "#F5F7FA",
+        borderRadius: 12,
+        paddingHorizontal: 14,
+        paddingVertical: 6,
+        marginBottom: 16,
+    },
+    summaryRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 5 },
+    summaryLabel: { fontSize: 14, fontWeight: "600", color: "#374151" },
+    summaryCount: { fontSize: 14, fontWeight: "900", color: "#111" },
     overlay: {
         flex: 1,
         backgroundColor: "rgba(0,0,0,0.45)",

@@ -62,7 +62,7 @@ export function useScreenshotScanner() {
                 if (ok) await notifyNewScreenshots(res.added);
             }
 
-            return { added: res.added };
+            return { added: res.added, categories: res.items.map((item) => item.categoryKey) };
         } catch {
             return { added: 0 };
         } finally {
