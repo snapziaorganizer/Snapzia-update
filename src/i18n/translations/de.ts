@@ -384,6 +384,7 @@ export const de = {
         dateTimeLabel: "Datum und Uhrzeit",
         save: "Speichern",
         savedSuccess: "Erinnerung erstellt!",
+        suggestDate: "Am {{date}} erinnern?",
         activeReminder: "{{count}} aktive Erinnerung",
         quotaRemaining: "{{count}} verbleibend",
         quotaUnlimited: "Unbegrenzt (Premium)",

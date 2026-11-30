@@ -383,6 +383,7 @@ export const tr = {
         "dateTimeLabel": "Tarih ve saat",
         "save": "Kaydet",
         "savedSuccess": "Hatırlatıcı oluşturuldu!",
+        suggestDate: "{{date}} için hatırlatayım mı?",
         "activeReminder": "{{count}} aktif hatırlatıcı",
         "quotaRemaining": "{{count}} hakkın var",
         "quotaUnlimited": "Sınırsız (Premium)",

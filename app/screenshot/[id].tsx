@@ -24,6 +24,7 @@ import { useReminders } from "../../src/store/useReminders";
 import { showRewardedAd, useAdManager } from "../../src/hooks/useAdManager";
 import { usePurchases } from "../../src/hooks/usePurchases";
 import AssetImage from "../../src/components/ui/AssetImage";
+import { detectUpcomingDate } from "../../src/utils/detectDate";
 import { resolveFileUri } from "../../src/utils/assetUri";
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -85,7 +86,7 @@ export default function ScreenshotDetail() {
     const screenshotId = String(id);
 
     const router = useRouter();
-    const { t } = useTranslation();
+    const { t, language } = useTranslation();
     const { showUndo } = useUndo();
     const { showQuickAd } = useAdManager();
     const insets = useSafeAreaInsets();
@@ -144,6 +145,13 @@ export default function ScreenshotDetail() {
 
     const item = useMemo(() => findScreenshot(screenshotId), [screenshotId, findScreenshot]);
     const favoriteActive = isFavorite(screenshotId);
+
+    // Metinde gelecek bir tarih varsa hatirlatici oner
+    const detectedDate = useMemo(
+        () => detectUpcomingDate(item?.text, { createdAt: item?.createdAt, language }),
+        [item?.text, item?.createdAt, language]
+    );
+    const [suggestedDate, setSuggestedDate] = useState<Date | null>(null);
 
     useEffect(() => {
         setTempNote(item?.note ?? "");
@@ -350,6 +358,30 @@ export default function ScreenshotDetail() {
                     </View>
                 )}
 
+                {detectedDate && !hasActiveReminder && (
+                    <Pressable
+                        style={styles.suggestBox}
+                        onPress={() => {
+                            setSuggestedDate(detectedDate);
+                            setReminderSheetVisible(true);
+                        }}
+                    >
+                        <Ionicons name="sparkles-outline" size={18} color="#7C3AED" />
+                        <Text style={styles.suggestText}>
+                            {t("reminders.suggestDate", {
+                                date: detectedDate.toLocaleString(language, {
+                                    day: "numeric",
+                                    month: "long",
+                                    year: "numeric",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                }),
+                            })}
+                        </Text>
+                        <Ionicons name="chevron-forward" size={18} color="#7C3AED" />
+                    </Pressable>
+                )}
+
                 {/* ── YENİ: Aktif reminder badge ───────────────────────────── */}
                 {hasActiveReminder && (
                     <View style={styles.reminderBadge}>
@@ -379,7 +411,10 @@ export default function ScreenshotDetail() {
                         icon="alarm-outline"
                         label={t("reminders.addReminder")}
                         tone="purple"
-                        onPress={() => setReminderSheetVisible(true)}
+                        onPress={() => {
+                            setSuggestedDate(null);
+                            setReminderSheetVisible(true);
+                        }}
                     />
                 </View>
                 <View style={[styles.quickRow, { marginTop: 10 }]}>
@@ -436,6 +471,7 @@ export default function ScreenshotDetail() {
             {/* ── YENİ: Reminder Sheet ──────────────────────────────────────── */}
             <ReminderSheet
                 visible={reminderSheetVisible}
+                defaultDate={suggestedDate}
                 screenshotId={screenshotId}
                 screenshotUri={item.localUri ?? item.image}
                 defaultTitle={item.title ?? ""}
@@ -682,6 +718,16 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: "#D6E4FF",
     },
+    suggestBox: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 10,
+        marginTop: 10,
+        padding: 14,
+        borderRadius: 14,
+        backgroundColor: "#F3EEFF",
+    },
+    suggestText: { flex: 1, fontSize: 13, fontWeight: "800", color: "#5B21B6" },
     categoryChipText: { color: "#2F80ED", fontWeight: "900", fontSize: 12 },
 
     noteBox: {

@@ -384,6 +384,7 @@ export const fr = {
         dateTimeLabel: "Date et heure",
         save: "Enregistrer",
         savedSuccess: "Rappel créé !",
+        suggestDate: "Vous le rappeler le {{date}} ?",
         activeReminder: "{{count}} rappel actif",
         quotaRemaining: "Il vous reste {{count}}",
         quotaUnlimited: "Illimité (Premium)",

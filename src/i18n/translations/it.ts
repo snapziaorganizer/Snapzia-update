@@ -384,6 +384,7 @@ export const it = {
         dateTimeLabel: "Data e ora",
         save: "Salva",
         savedSuccess: "Promemoria creato!",
+        suggestDate: "Vuoi un promemoria per il {{date}}?",
         activeReminder: "{{count}} promemoria attivo",
         quotaRemaining: "Ti rimangono {{count}}",
         quotaUnlimited: "Illimitato (Premium)",

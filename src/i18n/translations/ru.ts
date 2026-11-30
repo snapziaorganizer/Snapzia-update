@@ -384,6 +384,7 @@ export const ru = {
         dateTimeLabel: "Дата и время",
         save: "Сохранить",
         savedSuccess: "Напоминание создано!",
+        suggestDate: "Напомнить {{date}}?",
         activeReminder: "{{count}} активное напоминание",
         quotaRemaining: "Осталось {{count}}",
         quotaUnlimited: "Без ограничений (Премиум)",

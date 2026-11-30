@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
     Modal,
     View,
@@ -21,6 +21,7 @@ type Props = {
     screenshotId: string;
     screenshotUri: string;
     defaultTitle?: string;
+    defaultDate?: Date | null; // metinden bulunan tarih
     onClose: () => void;
     onNoQuota: () => void; // kota yoksa parent'a bildir (video/premium modal açılır)
     onSuccess: () => void;
@@ -31,6 +32,7 @@ export default function ReminderSheet({
     screenshotId,
     screenshotUri,
     defaultTitle = "",
+    defaultDate,
     onClose,
     onNoQuota,
     onSuccess,
@@ -48,6 +50,19 @@ export default function ReminderSheet({
     const [showDatePicker, setShowDatePicker] = useState(false);
     const [showTimePicker, setShowTimePicker] = useState(false);
     const [saving, setSaving] = useState(false);
+
+    // Acilista onerilen tarihi doldur; oneri yoksa varsayilana don
+    useEffect(() => {
+        if (!visible) return;
+        if (defaultDate) {
+            setDate(new Date(defaultDate));
+            return;
+        }
+        const d = new Date();
+        d.setHours(d.getHours() + 1, 0, 0, 0);
+        setDate(d);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [visible, defaultDate?.getTime()]);
 
     const handleSave = async () => {
         if (!hasQuota) {

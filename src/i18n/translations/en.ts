@@ -383,6 +383,7 @@ export const en = {
         dateTimeLabel: "Date and time",
         save: "Save",
         savedSuccess: "Reminder created!",
+        suggestDate: "Remind you on {{date}}?",
         activeReminder: "{{count}} active reminder",
         quotaRemaining: "{{count}} remaining",
         quotaUnlimited: "Unlimited (Premium)",
