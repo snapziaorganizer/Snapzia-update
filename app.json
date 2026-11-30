@@ -1,0 +1,121 @@
+{
+  "expo": {
+    "name": "SnapZia",
+    "slug": "snapzia",
+    "version": "1.0.9",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-logo.png",
+      "resizeMode": "cover",
+      "backgroundColor": "#0F1626"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.watson098.snapzia",
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "infoPlist": {
+        "UIBackgroundModes": [
+          "fetch",
+          "remote-notification"
+        ],
+        "NSPhotoLibraryUsageDescription": "SnapZia needs access to your photo library to automatically detect new screenshots. Your photos are never uploaded to any server.",
+        "NSUserTrackingUsageDescription": "This identifier will be used to deliver personalized ads to you."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#101626"
+      },
+      "edgeToEdgeEnabled": false,
+      "googleServicesFile": "./google-services.json",
+      "permissions": [
+        "com.android.vending.BILLING",
+        "com.google.android.gms.permission.AD_ID",
+        "READ_MEDIA_IMAGES",
+        "RECEIVE_BOOT_COMPLETED",
+        "FOREGROUND_SERVICE",
+        "POST_NOTIFICATIONS",
+        "INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.ACCESS_MEDIA_LOCATION",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.WAKE_LOCK"
+      ],
+      "package": "com.watson098.snapzia",
+      "versionCode": 22
+    },
+    "plugins": [
+      "expo-router",
+      "@react-native-firebase/app",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#2F80ED",
+          "androidMode": "default"
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "SnapZia needs access to your photo library to automatically detect new screenshots. Your photos are never uploaded to any server.",
+          "isAccessMediaLocationEnabled": true
+        }
+      ],
+      [
+        "expo-background-fetch",
+        {
+          "minimumInterval": 900
+        }
+      ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-4166860490841357~1081934378",
+          "iosAppId": "ca-app-pub-4166860490841357~8819606942"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableProguardInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "extraGradleDependencies": [
+              "com.google.ads.mediation:vungle:7.4.2.0"
+            ]
+          },
+          "ios": {
+            "deploymentTarget": "16.4"
+          }
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      "expo-tracking-transparency",
+      "rn-mlkit-ocr"
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "9d1035a5-4fdb-48e2-925c-d0f118b0429b"
+      }
+    },
+    "scheme": "snapzia",
+    "description": "SnapZia — automatically scan, organize and manage your screenshots with ease.",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/9d1035a5-4fdb-48e2-925c-d0f118b0429b"
+    }
+  }
+}
