@@ -22,6 +22,7 @@ import type { CategoryKey } from "../../src/data/mockScreenshots";
 import { useAdManager } from "../../src/hooks/useAdManager";
 import { useReminders } from "../../src/store/useReminders";
 import { onFavoriteAdded } from "../../src/hooks/useInAppReview";
+import { resolveFileUri } from "../../src/utils/assetUri";
 
 const HOME_CATEGORY_KEYS: CategoryKey[] = ["shopping", "messages", "ideas", "documents", "other"];
 
@@ -238,8 +239,8 @@ export default function HomeScreen() {
         if (!selectedItem) return;
         try {
             await Share.share({
-                message: `${selectedItem.title}\n${selectedItem.image}`,
-                url: selectedItem.image,
+                message: Platform.OS === "ios" ? selectedItem.title : `${selectedItem.title}\n${selectedItem.image}`,
+                url: Platform.OS === "ios" ? await resolveFileUri(selectedItem.localUri ?? selectedItem.image) : selectedItem.image,
             });
         } catch {
             Alert.alert(t("screenshotDetail.shareErrorTitle"), t("screenshotDetail.shareErrorMessage"));

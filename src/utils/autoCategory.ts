@@ -2,6 +2,7 @@ import MlkitOcr from "rn-mlkit-ocr";
 import type { CategoryKey } from "../data/mockScreenshots";
 import { normalizeToEnglish } from "./languageBridge";
 import { promptModelDownload } from "./downloadManager";
+import { resolveFileUri } from "./assetUri";
 
 export type AutoCategoryKey = Exclude<CategoryKey, "new">;
 
@@ -690,7 +691,7 @@ export function inferCategoryKeyFromText(
 // ─── OCR + kategori ──────────────────────────────────────────────────────────
 export async function extractTextFromImage(uri: string): Promise<string> {
   try {
-    const result = await MlkitOcr.recognizeText(uri);
+    const result = await MlkitOcr.recognizeText(await resolveFileUri(uri));
     return (result.text ?? "").trim();
   } catch (e) {
     return "";
@@ -720,7 +721,7 @@ export async function autoCategoryKeyFromImage(
   fallbackText = ""
 ): Promise<AutoCategoryKey> {
   try {
-    const result = await MlkitOcr.recognizeText(uri);
+    const result = await MlkitOcr.recognizeText(await resolveFileUri(uri));
     const ocrText = result.text ?? "";
     const merged = `${ocrText} ${fallbackText}`.trim();
 

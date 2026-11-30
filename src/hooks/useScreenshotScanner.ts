@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef } from "react";
-import { AppState, AppStateStatus } from "react-native";
+import { AppState, AppStateStatus, Platform } from "react-native";
 import * as MediaLibrary from "expo-media-library";
 
 import { usePending } from "../store/pending";
 import { useScreenshots } from "../store/screenshots";
 import { useAppSettings } from "../store/appSettings";
 import { ensureNotificationPermission, notifyNewScreenshots } from "../utils/notifications";
-import { scanForNewScreenshots } from "../services/screenshotScanner";
+import { markIosSeen, scanForNewScreenshots } from "../services/screenshotScanner";
+
+let iosLaunchScanDone = false;
 
 export function useScreenshotScanner() {
     const { settings } = useAppSettings();
@@ -41,7 +43,7 @@ export function useScreenshotScanner() {
             const lastMs = lastScanTimeRef.current;
             const res = await scanForNewScreenshots({ lastScanTimeMs: lastMs, existingIds });
 
-            if (lastMs === 0) {
+            if (lastMs === 0 && Platform.OS !== "ios") {
                 if (res.newestTimeMs > 0) setLastScanTime(res.newestTimeMs);
                 return { added: 0 };
             }
@@ -52,6 +54,7 @@ export function useScreenshotScanner() {
                     void saveScreenshotLocally(item.id);
                 }
             }
+            await markIosSeen(res.items.map((item) => item.id));
             if (res.newestTimeMs > lastMs) setLastScanTime(res.newestTimeMs);
 
             if (res.added > 0 && sendNotification) {
@@ -66,6 +69,17 @@ export function useScreenshotScanner() {
             scanningRef.current = false;
         }
     }, [addPending, setLastScanTime]);
+
+    // iOS'ta arka plan taramasi yok: acilista bir kez tara
+    const { hydrated: screenshotsReady } = useScreenshots();
+    useEffect(() => {
+        if (Platform.OS !== "ios" || iosLaunchScanDone || !screenshotsReady || !settings.autoScanEnabled) return;
+        const timer = setTimeout(() => {
+            iosLaunchScanDone = true;
+            void scanNow(false);
+        }, 1500);
+        return () => clearTimeout(timer);
+    }, [screenshotsReady, settings.autoScanEnabled, scanNow]);
 
     // AppState takip et
     useEffect(() => {

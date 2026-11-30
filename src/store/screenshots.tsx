@@ -2,6 +2,7 @@ import { createContext, useContext, useMemo, useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { File, Directory, Paths } from "expo-file-system";
 import type { ScreenshotItem } from "../data/mockScreenshots";
+import { rebaseItem, resolveFileUri } from "../utils/assetUri";
 
 function getScreenshotsDir() {
     return new Directory(Paths.document, "screenshots");
@@ -126,7 +127,7 @@ export function ScreenshotsProvider({ children }: { children: React.ReactNode })
 
                 const parsed = JSON.parse(raw) as unknown;
                 if (Array.isArray(parsed)) {
-                    const restored = parsed.filter(Boolean) as ScreenshotItem[];
+                    const restored = (parsed.filter(Boolean) as ScreenshotItem[]).map(rebaseItem);
                     if (!cancelled) setScreenshots(restored);
                 } else {
                     if (!cancelled) setScreenshots([]);
@@ -189,8 +190,9 @@ export function ScreenshotsProvider({ children }: { children: React.ReactNode })
         try {
             await ensureDir();
             const dir = getScreenshotsDir();
-            const ext = item.image.split(".").pop()?.split("?")[0] ?? "jpg";
-            const srcFile = new File(item.image);
+            const source = await resolveFileUri(item.image);
+            const ext = source.split(".").pop()?.split("?")[0] ?? "jpg";
+            const srcFile = new File(source);
             const destFile = new File(dir, `${id}.${ext}`);
             srcFile.copy(destFile);
             const dest = destFile.uri;

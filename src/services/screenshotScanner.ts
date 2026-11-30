@@ -1,6 +1,9 @@
 import * as MediaLibrary from "expo-media-library";
 import type { ScreenshotItem } from "../data/mockScreenshots";
 import { analyzeScreenshot } from "../utils/autoCategory";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Platform } from "react-native";
+import { toItemId } from "../utils/assetUri";
 
 const SCREENSHOT_KEYWORDS = ["screenshot", "screen shot", "ekran görüntüsü", "ekran goruntusu", "ekran", "screenshots"];
 
@@ -54,6 +57,8 @@ export async function scanForNewScreenshots(params: {
     debugMode?: boolean; // debugMode true: skip analyzeScreenshot (fast)
 }): Promise<ScanResult> {
     const { lastScanTimeMs, existingIds, debugMode } = params;
+
+    if (Platform.OS === "ios") return scanIos(params);
 
     const { status } = await MediaLibrary.requestPermissionsAsync(false, ["photo"]);
     if (status !== "granted") {
@@ -183,4 +188,107 @@ export async function scanForNewScreenshots(params: {
             newAssetsCount: newAssets.length,
         },
     };
+}
+
+// ── iOS ──────────────────────────────────────────────────────────────────────
+// Zaman filtresi yerine "islenmis ID" listesi kullanilir: boylece ilk taramada mevcut
+// ekran goruntuleri ve sinirli erisimde sonradan secilen eski goruntuler de gelir.
+const IOS_SEEN_KEY = "@scanner:ios_seen_ids_v1";
+const IOS_BATCH = 100; // tek taramada OCR'a girecek en fazla goruntu
+const IOS_PAGE = 200;
+
+async function loadIosSeen(): Promise<string[]> {
+    try {
+        const parsed = JSON.parse((await AsyncStorage.getItem(IOS_SEEN_KEY)) ?? "[]");
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+// Ogeler listeye eklendikten sonra cagrilir.
+export async function markIosSeen(ids: string[]) {
+    if (Platform.OS !== "ios" || ids.length === 0) return;
+    const next = new Set([...(await loadIosSeen()), ...ids]);
+    await AsyncStorage.setItem(IOS_SEEN_KEY, JSON.stringify([...next]));
+}
+
+export async function clearIosSeen() {
+    await AsyncStorage.removeItem(IOS_SEEN_KEY);
+}
+
+async function scanIos(params: {
+    lastScanTimeMs: number;
+    existingIds: Set<string>;
+    debugMode?: boolean;
+}): Promise<ScanResult> {
+    const { lastScanTimeMs, existingIds, debugMode } = params;
+
+    let permission = await MediaLibrary.getPermissionsAsync(false, ["photo"]);
+    if (permission.status === "undetermined") {
+        permission = await MediaLibrary.requestPermissionsAsync(false, ["photo"]);
+    }
+    const debug: ScanDebug = {
+        permission: permission.granted ? "granted" : "denied",
+        albumUsed: "ios-screenshots",
+        assetsTotal: 0,
+        newestTimeMs: lastScanTimeMs,
+        lastScanTimeMs,
+        newAssetsCount: 0,
+    };
+    if (!permission.granted) return { added: 0, newestTimeMs: lastScanTimeMs, items: [], debug };
+
+    const seen = new Set(await loadIosSeen());
+    const fresh: MediaLibrary.Asset[] = [];
+    let newestTimeMs = lastScanTimeMs;
+    let after: string | undefined;
+
+    while (fresh.length < IOS_BATCH) {
+        const page = await MediaLibrary.getAssetsAsync({
+            mediaType: ["photo"],
+            mediaSubtypes: ["screenshot"],
+            sortBy: [MediaLibrary.SortBy.creationTime],
+            first: IOS_PAGE,
+            after,
+        });
+        debug.assetsTotal += page.assets.length;
+
+        for (const asset of page.assets) {
+            newestTimeMs = Math.max(newestTimeMs, assetTimeMs(asset));
+            const id = toItemId(asset.id);
+            if (fresh.length < IOS_BATCH && !seen.has(id) && !existingIds.has(id)) fresh.push(asset);
+        }
+
+        if (!page.hasNextPage) break;
+        after = page.endCursor;
+    }
+
+    const items: ScreenshotItem[] = [];
+    for (const asset of fresh) {
+        const title = asset.filename ?? "Screenshot";
+        let text = "";
+        let categoryKey: ScreenshotItem["categoryKey"] = "other";
+        if (!debugMode) {
+            try {
+                const analyzed = await analyzeScreenshot(asset.uri, title);
+                text = analyzed.text;
+                categoryKey = analyzed.categoryKey ?? "other";
+            } catch {
+                // OCR basarisizsa goruntu yine listelenir
+            }
+        }
+        items.push({
+            id: toItemId(asset.id),
+            image: asset.uri,
+            title,
+            categoryKey,
+            text,
+            createdAt: normalizeTimeToMs(asset.creationTime) || Date.now(),
+            tags: [],
+        });
+    }
+
+    debug.newestTimeMs = newestTimeMs;
+    debug.newAssetsCount = items.length;
+    return { added: items.length, newestTimeMs, items, debug };
 }

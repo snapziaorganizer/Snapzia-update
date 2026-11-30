@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Image, Pressable, Modal, TextInput, Alert, ScrollView } from "react-native";
+import { View, Text, StyleSheet, Pressable, Modal, TextInput, Alert, ScrollView } from "react-native";
 import * as Sharing from "expo-sharing";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -23,6 +23,8 @@ import ReminderSheet from "../../src/components/ui/ReminderSheet";
 import { useReminders } from "../../src/store/useReminders";
 import { showRewardedAd, useAdManager } from "../../src/hooks/useAdManager";
 import { usePurchases } from "../../src/hooks/usePurchases";
+import AssetImage from "../../src/components/ui/AssetImage";
+import { resolveFileUri } from "../../src/utils/assetUri";
 // ─────────────────────────────────────────────────────────────────────────────
 
 function ActionRow({
@@ -191,7 +193,7 @@ export default function ScreenshotDetail() {
                 return;
             }
 
-            await Sharing.shareAsync(item.localUri ?? item.image, {
+            await Sharing.shareAsync(await resolveFileUri(item.localUri ?? item.image), {
                 mimeType: "image/jpeg",
                 dialogTitle: item.title,
             });
@@ -317,7 +319,7 @@ export default function ScreenshotDetail() {
                 }}
             >
                 <Pressable style={styles.imageCard} onPress={() => setImageViewerVisible(true)}>
-                    <Image source={{ uri: item.localUri ?? item.image }} style={styles.image} resizeMode="cover" />
+                    <AssetImage source={{ uri: item.localUri ?? item.image }} style={styles.image} resizeMode="cover" />
                     <View style={styles.imageOverlay}>
                         <Ionicons name="expand-outline" size={16} color="#fff" />
                         <Text style={styles.imageOverlayText}>{t("common.tapToView")}</Text>

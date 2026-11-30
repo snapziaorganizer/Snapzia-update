@@ -1,7 +1,8 @@
 import React from "react";
-import { Modal, View, StyleSheet, Pressable, Image, StatusBar, Platform } from "react-native";
+import { Modal, View, StyleSheet, Pressable, StatusBar, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import AssetImage from "./AssetImage";
 
 type Props = {
     visible: boolean;
@@ -23,7 +24,7 @@ export default function ImageViewerModal({ visible, uri, onClose }: Props) {
 
                 {/* tap anywhere to close (except close button area) */}
                 <Pressable style={styles.content} onPress={onClose}>
-                    <Image source={{ uri }} style={styles.image} resizeMode="contain" />
+                    <AssetImage source={{ uri }} style={styles.image} resizeMode="contain" />
                 </Pressable>
             </View>
         </Modal>

@@ -25,6 +25,8 @@ import DrawLayer, { type DrawTool, type Stroke } from "./DrawLayer";
 import EditorToolbar from "./EditorToolbar";
 import { cropImageByFraction } from "./cropImage";
 import type { EditorMode, Rect, Size } from "./editorTypes";
+import { resolveFileUri } from "../../utils/assetUri";
+import { Platform } from "react-native";
 
 const CANVAS_MARGIN = 8;
 
@@ -37,7 +39,36 @@ type Props = {
     onClose: () => void;
 };
 
-export default function ScreenshotEditor({ visible, item, onClose }: Props) {
+// iOS'ta editor yalniz dosya adresiyle calisir; ph:// once cozulur.
+export default function ScreenshotEditor(props: Props) {
+    const { visible, item, onClose } = props;
+    const uri = item.localUri ?? item.image;
+    const needsResolve = Platform.OS === "ios" && uri.startsWith("ph://");
+    const [resolved, setResolved] = useState<{ from: string; to: string } | null>(null);
+    const { t } = useTranslation();
+
+    useEffect(() => {
+        if (!visible || !needsResolve) return;
+        let cancelled = false;
+        resolveFileUri(uri)
+            .then((to) => !cancelled && setResolved({ from: uri, to }))
+            .catch(() => {
+                if (cancelled) return;
+                Alert.alert(t("common.errorTitle"), t("editor.loadFailed"));
+                onClose();
+            });
+        return () => {
+            cancelled = true;
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [visible, uri]);
+
+    if (!needsResolve) return <EditorContent {...props} />;
+    if (!visible || resolved?.from !== uri) return null;
+    return <EditorContent {...props} item={{ ...item, localUri: resolved.to }} />;
+}
+
+function EditorContent({ visible, item, onClose }: Props) {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
 

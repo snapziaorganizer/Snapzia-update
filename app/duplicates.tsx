@@ -1,9 +1,10 @@
-import { View, Text, StyleSheet, FlatList, Pressable, Image } from "react-native";
+import { View, Text, StyleSheet, FlatList, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useScreenshots } from "../src/store/screenshots";
 import { useTranslation } from "../src/i18n/useTranslation";
+import AssetImage from "../src/components/ui/AssetImage";
 
 export default function DuplicatesScreen() {
     const router = useRouter();
@@ -82,7 +83,7 @@ export default function DuplicatesScreen() {
                             <View style={styles.previewRow}>
                                 {group.map((ss, idx) => (
                                     <View key={ss.id} style={styles.previewWrap}>
-                                        <Image
+                                        <AssetImage
                                             source={{ uri: ss.localUri ?? ss.image }}
                                             style={styles.previewImage}
                                             resizeMode="cover"

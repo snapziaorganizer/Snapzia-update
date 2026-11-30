@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo, useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { ScreenshotItem } from "../data/mockScreenshots";
+import { rebaseItem } from "../utils/assetUri";
 
 type FavoritesContextValue = {
     favorites: ScreenshotItem[];
@@ -30,7 +31,7 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
 
                 const parsed = JSON.parse(raw) as unknown;
                 if (Array.isArray(parsed)) {
-                    const restored = parsed.filter(Boolean) as ScreenshotItem[];
+                    const restored = (parsed.filter(Boolean) as ScreenshotItem[]).map(rebaseItem);
                     if (!cancelled) setFavorites(restored);
                 }
             } catch {

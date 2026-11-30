@@ -19,6 +19,8 @@ import { useAdManager } from "../../src/hooks/useAdManager";
 import { usePurchases } from "../../src/hooks/usePurchases";
 import PaywallModal from "../../src/components/ui/PaywallModal";
 import * as MediaLibrary from "expo-media-library";
+import { clearIosSeen } from "../../src/services/screenshotScanner";
+import { Platform } from "react-native";
 
 type IntervalOption = { labelKey: string; value: number };
 
@@ -135,8 +137,11 @@ export default function SettingsScreen() {
     };
 
     // İzin durumunu kontrol et
+    const [limitedAccess, setLimitedAccess] = useState(false);
+
     const checkMediaPermission = async () => {
-        const { status } = await MediaLibrary.getPermissionsAsync(false, ["photo"]);
+        const { status, accessPrivileges } = await MediaLibrary.getPermissionsAsync(false, ["photo"]);
+        setLimitedAccess(Platform.OS === "ios" && accessPrivileges === "limited");
         setMediaPermission(status as any);
     };
 
@@ -202,6 +207,7 @@ export default function SettingsScreen() {
         clearFolders();
         clearPending();
         setLastScanTime(0);
+        await clearIosSeen();
         await AsyncStorage.multiRemove(["screenshots:v1", "favorites:v1", "folders:v1", "pending:v1"]);
         setClearConfirmVisible(false);
     };
@@ -263,6 +269,22 @@ export default function SettingsScreen() {
                                 )
                             }
                         />
+                        {limitedAccess && (
+                            <>
+                                <Divider />
+                                <Row
+                                    icon="add-circle-outline"
+                                    title={t("settings.limitedAccessMore")}
+                                    subtitle={t("settings.limitedAccessHint")}
+                                    onPress={async () => {
+                                        await MediaLibrary.presentPermissionsPickerAsync();
+                                        await checkMediaPermission();
+                                        await scanNow();
+                                    }}
+                                    right={<Ionicons name="chevron-forward" size={18} color="#9AA0A6" />}
+                                />
+                            </>
+                        )}
                         <Pressable style={styles.infoBox} onPress={() => setPermInfoExpanded(v => !v)}>
                             <Ionicons name="shield-checkmark-outline" size={15} color="#2F80ED" style={{ marginTop: 1 }} />
                             <View style={{ flex: 1 }}>
@@ -403,6 +425,8 @@ export default function SettingsScreen() {
                             right={<Ionicons name="chevron-forward" size={18} color="#9AA0A6" />}
                         />
                         <Divider />
+                        {Platform.OS !== "ios" && (
+                        <>
                         <Row
                             icon="star-outline"
                             title={t("settings.rateApp")}
@@ -437,6 +461,8 @@ export default function SettingsScreen() {
                             <Ionicons name="open-outline" size={16} color="#7C3AED" />
                         </Pressable>
                         <Divider />
+                        </>
+                        )}
                         <Row
                             icon="help-circle-outline"
                             title={t("settings.feedback")}

@@ -30,7 +30,12 @@ const ENTITLEMENT_ID = "premium";
 // ── Singleton init ───────────────────────────────────────────────────────────
 let isConfigured = false;
 
+// iOS anahtari girilene kadar RevenueCat iOS'ta hic cagrilmaz.
+const purchasesAvailable =
+    Platform.OS !== "ios" || !REVENUECAT_IOS_KEY.startsWith("YOUR_");
+
 function configureRevenueCat() {
+    if (!purchasesAvailable) return;
     if (isConfigured) return;
     isConfigured = true;
 
@@ -69,6 +74,10 @@ export function usePurchases(): PurchaseState {
     // Başlangıç: configure + müşteri bilgisi + offering yükle
     useEffect(() => {
         configureRevenueCat();
+        if (!purchasesAvailable) {
+            setIsLoading(false);
+            return;
+        }
 
         let cancelled = false;
 
@@ -128,6 +137,7 @@ export function usePurchases(): PurchaseState {
 
     // Satın almaları geri yükle
     const restore = useCallback(async () => {
+        if (!purchasesAvailable) return { success: false, restored: false, error: "unavailable" };
         try {
             setIsLoading(true);
             const info = await Purchases.restorePurchases();
@@ -143,6 +153,7 @@ export function usePurchases(): PurchaseState {
 
     // Manuel yenile
     const refresh = useCallback(async () => {
+        if (!purchasesAvailable) return;
         try {
             const info = await Purchases.getCustomerInfo();
             setIsPremium(checkPremium(info));

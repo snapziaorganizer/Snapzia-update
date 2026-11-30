@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, useState, useEffect } from "react";
+import { rebaseItem } from "../utils/assetUri";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { ScreenshotItem } from "../data/mockScreenshots";
 
@@ -34,7 +35,7 @@ export function PendingProvider({ children }: { children: React.ReactNode }) {
                 const parsed = JSON.parse(raw) as unknown;
                 if (parsed && typeof parsed === "object") {
                     const obj = parsed as any;
-                    const restoredPending = Array.isArray(obj.pending) ? (obj.pending.filter(Boolean) as ScreenshotItem[]) : [];
+                    const restoredPending = Array.isArray(obj.pending) ? (obj.pending.filter(Boolean) as ScreenshotItem[]).map(rebaseItem) : [];
                     const restoredLastScanTime = typeof obj.lastScanTime === "number" ? obj.lastScanTime : 0;
 
                     if (!cancelled) {

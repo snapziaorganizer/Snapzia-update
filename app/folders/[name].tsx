@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useCallback } from "react";
 import {
     View, Text, StyleSheet, FlatList, Pressable, Alert,
-    Modal, TextInput, Image, TouchableOpacity,
+    Modal, TextInput, TouchableOpacity,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -13,6 +13,7 @@ import { useScreenshots } from "../../src/store/screenshots";
 import { useFavorites } from "../../src/store/favorites";
 import { useTranslation } from "../../src/i18n/useTranslation";
 import type { CategoryKey, ScreenshotItem } from "../../src/data/mockScreenshots";
+import AssetImage from "../../src/components/ui/AssetImage";
 
 function isCategoryKey(value: string): value is CategoryKey {
     return (
@@ -345,7 +346,7 @@ export default function FolderDetailScreen() {
                                         onPress={() => handleAddScreenshot(ss.id)}
                                         activeOpacity={0.75}
                                     >
-                                        <Image
+                                        <AssetImage
                                             source={{ uri: ss.localUri ?? ss.image }}
                                             style={styles.addModalThumbImg}
                                             resizeMode="cover"

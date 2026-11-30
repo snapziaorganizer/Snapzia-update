@@ -32,6 +32,8 @@ import { useFolders } from "../../src/store/folders";
 import EdgeSwipeTabs from "../../src/components/ui/EdgeSwipeTabs";
 import { useAdManager } from "../../src/hooks/useAdManager";
 import { onFavoriteAdded } from "../../src/hooks/useInAppReview";
+import { resolveFileUri } from "../../src/utils/assetUri";
+import { Platform } from "react-native";
 
 type SizeOption = "small" | "medium" | "large";
 type SortOption = "newest" | "oldest" | "title";
@@ -170,8 +172,8 @@ export default function FavoritesScreen() {
 
         try {
             await Share.share({
-                message: `${activeItem.title}\n${activeItem.image}`,
-                url: activeItem.image,
+                message: Platform.OS === "ios" ? activeItem.title : `${activeItem.title}\n${activeItem.image}`,
+                url: Platform.OS === "ios" ? await resolveFileUri(activeItem.localUri ?? activeItem.image) : activeItem.image,
             });
         } catch {
             Alert.alert(t("screenshotDetail.shareErrorTitle"), t("screenshotDetail.shareErrorMessage"));

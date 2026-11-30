@@ -163,6 +163,8 @@ export const en = {
     },
 
     settings: {
+        limitedAccessMore: "Select more photos",
+        limitedAccessHint: "Limited access: only the photos you selected are scanned",
         title: "Settings",
         privacySection: "Privacy & Security",
         clearData: "Clear data",

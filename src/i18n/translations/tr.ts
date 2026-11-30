@@ -163,6 +163,8 @@ export const tr = {
     },
 
     settings: {
+        limitedAccessMore: "Daha fazla seç",
+        limitedAccessHint: "Sınırlı erişim: yalnızca seçtiğin fotoğraflar taranır",
         title: "Ayarlar",
         privacySection: "Gizlilik ve Güvenlik",
         clearData: "Verileri Temizle",

@@ -163,6 +163,8 @@ export const es = {
     },
 
     settings: {
+        limitedAccessMore: "Seleccionar más fotos",
+        limitedAccessHint: "Acceso limitado: solo se analizan las fotos seleccionadas",
         title: "Ajustes",
         privacySection: "Privacidad y seguridad",
         clearData: "Borrar datos",

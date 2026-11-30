@@ -5,7 +5,7 @@ import {
     FlatList,
     Pressable,
     Modal,
-    Image,
+    
     Animated,
     Dimensions,
     StatusBar,
@@ -25,6 +25,7 @@ import { useUndo } from "../../src/store/undo";
 import UndoToast from "../../src/components/ui/UndoToast";
 import type { ScreenshotItem } from "../../src/data/mockScreenshots";
 import { useAdManager } from "../../src/hooks/useAdManager";
+import AssetImage from "../../src/components/ui/AssetImage";
 
 const SCREEN_HEIGHT = Dimensions.get("window").height;
 
@@ -68,7 +69,7 @@ function ImagePreviewModal({
                 <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
 
                 {/* Image */}
-                <Image source={{ uri: item.image }} style={preview.image} resizeMode="contain" />
+                <AssetImage source={{ uri: item.image }} style={preview.image} resizeMode="contain" />
 
                 {/* Close button */}
                 <Pressable style={preview.closeBtn} onPress={onClose}>
@@ -142,7 +143,7 @@ function PendingBottomSheet({
 
                 {/* Preview row */}
                 <View style={sheet.previewRow}>
-                    <Image source={{ uri: item.image }} style={sheet.previewThumb} resizeMode="cover" />
+                    <AssetImage source={{ uri: item.image }} style={sheet.previewThumb} resizeMode="cover" />
                     <Text style={sheet.previewTitle} numberOfLines={2}>
                         {item.title}
                     </Text>

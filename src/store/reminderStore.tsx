@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { rebaseDocumentUri } from "../utils/assetUri";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -52,7 +53,14 @@ export function ReminderProvider({ children }: { children: React.ReactNode }) {
                     AsyncStorage.getItem(QUOTA_KEY),
                 ]);
                 if (cancelled) return;
-                setReminders(rawReminders ? (JSON.parse(rawReminders) as ReminderItem[]) : []);
+                setReminders(
+                    rawReminders
+                        ? (JSON.parse(rawReminders) as ReminderItem[]).map((r) => ({
+                              ...r,
+                              screenshotUri: r.screenshotUri && rebaseDocumentUri(r.screenshotUri),
+                          }))
+                        : []
+                );
                 setQuota(rawQuota !== null ? Number(rawQuota) : FREE_QUOTA);
             } catch {
                 if (!cancelled) { setReminders([]); setQuota(FREE_QUOTA); }

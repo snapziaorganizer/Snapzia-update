@@ -163,6 +163,8 @@ export const ru = {
     },
 
     settings: {
+        limitedAccessMore: "Выбрать ещё фото",
+        limitedAccessHint: "Ограниченный доступ: сканируются только выбранные фото",
         title: "Настройки",
         privacySection: "Конфиденциальность и безопасность",
         clearData: "Очистить данные",

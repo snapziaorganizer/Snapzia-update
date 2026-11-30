@@ -5,7 +5,7 @@ import {
     FlatList,
     Pressable,
     StyleSheet,
-    Image,
+    
     Modal,
     Animated,
     Platform,
@@ -19,6 +19,7 @@ import { useTranslation } from "../src/i18n/useTranslation";
 import NativeAdCard from "../src/components/list/NativeAdCard";
 import { injectAds } from "../src/utils/injectAds";
 import type { ReminderItem } from "../src/store/reminderStore";
+import AssetImage from "../src/components/ui/AssetImage";
 
 const BANNER_AD_UNIT_ID = __DEV__
     ? TestIds.BANNER
@@ -97,7 +98,7 @@ export default function RemindersScreen() {
                 style={[styles.card, isHistory && styles.cardHistory]}
                 onPress={() => router.push(`/screenshot/${reminder.screenshotId}`)}
             >
-                <Image
+                <AssetImage
                     source={{ uri: reminder.screenshotUri }}
                     style={styles.thumbnail}
                     resizeMode="cover"

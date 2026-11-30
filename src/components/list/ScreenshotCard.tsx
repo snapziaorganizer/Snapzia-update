@@ -1,6 +1,7 @@
 import React from "react";
-import { View, Text, Image, Pressable, StyleSheet } from "react-native";
+import { View, Text, Pressable, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import AssetImage from "../ui/AssetImage";
 
 export type CardSize = "small" | "medium" | "large";
 
@@ -76,7 +77,7 @@ export default function ScreenshotCard({
             delayLongPress={260}
         >
             <View style={{ position: "relative" }}>
-                <Image
+                <AssetImage
                     source={{ uri: displayUri }}
                     style={[styles.image, { height: imageHeight }, selected && styles.imageSelected]}
                 />
