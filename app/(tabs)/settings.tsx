@@ -106,16 +106,7 @@ export default function SettingsScreen() {
         light: t("settings.themeLight"),
         dark: t("settings.themeDark"),
     };
-    const chooseTheme = () =>
-        Alert.alert(
-            t("settings.theme"),
-            undefined,
-            (["system", "light", "dark"] as const).map((value) => ({
-                text: themeLabels[value],
-                onPress: () => setThemePreference(value),
-            })),
-            { cancelable: true }
-        );
+    const [themeModalVisible, setThemeModalVisible] = useState(false);
     const insets = useSafeAreaInsets();
 
     const {
@@ -373,7 +364,7 @@ export default function SettingsScreen() {
                             icon="moon-outline"
                             title={t("settings.theme")}
                             subtitle={themeLabels[themePreference]}
-                            onPress={chooseTheme}
+                            onPress={() => setThemeModalVisible(true)}
                             right={<Ionicons name="chevron-forward" size={18} color={fg("#9AA0A6")} />}
                         />
                         <Divider />
@@ -557,6 +548,37 @@ export default function SettingsScreen() {
                                 >
                                     <Text style={styles.sheetItemText}>{t(opt.labelKey)}</Text>
                                     {settings.scanIntervalSec === opt.value && (
+                                        <Ionicons name="checkmark" size={18} color={fg("#2F80ED")} />
+                                    )}
+                                </Pressable>
+                            ))}
+                        </View>
+                    </Pressable>
+                </Modal>
+
+                {/* Theme modal */}
+                <Modal
+                    transparent
+                    animationType="slide"
+                    visible={themeModalVisible}
+                    onRequestClose={() => setThemeModalVisible(false)}
+                >
+                    <Pressable style={styles.overlay} onPress={() => setThemeModalVisible(false)}>
+                        <View style={[styles.bottomSheet, { paddingBottom: Math.max(20, insets.bottom + 12) }]}>
+                            <Text style={styles.modalTitle}>{t("settings.theme")}</Text>
+
+                            {(["system", "light", "dark"] as const).map((value) => (
+                                <Pressable
+                                    key={value}
+                                    style={styles.sheetItem}
+                                    onPress={() => {
+                                        setThemeModalVisible(false);
+                                        // Ekranlar yeniden kurulmadan once pencere kapansin
+                                        setTimeout(() => setThemePreference(value), 300);
+                                    }}
+                                >
+                                    <Text style={styles.sheetItemText}>{themeLabels[value]}</Text>
+                                    {themePreference === value && (
                                         <Ionicons name="checkmark" size={18} color={fg("#2F80ED")} />
                                     )}
                                 </Pressable>
