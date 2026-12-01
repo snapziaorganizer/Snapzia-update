@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "../../i18n/useTranslation";
 import { View, Text, Image } from "react-native";
 import {
     NativeAdView,
@@ -11,6 +12,7 @@ import { themed } from "../../theme/theme";
 
 export default function NativeAdCard({ slot }: { slot?: string }) {
     const { nativeAd } = useNativeAd(slot);
+    const { t } = useTranslation();
 
     if (!nativeAd) return null;
 
@@ -38,7 +40,7 @@ export default function NativeAdCard({ slot }: { slot?: string }) {
                     )}
                 </View>
                 <View style={styles.adBadge}>
-                    <Text style={styles.adBadgeText}>Reklam</Text>
+                    <Text style={styles.adBadgeText}>{t("common.ad")}</Text>
                 </View>
             </View>
 

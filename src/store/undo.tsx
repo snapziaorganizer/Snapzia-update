@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useMemo, useRef, useState } from "react";
+import { warningHaptic } from "../utils/haptics";
 
 type UndoPayload = {
     message: string;
@@ -25,6 +26,7 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
     const onUndoRef = useRef<null | (() => void)>(null);
 
     const showUndo = (payload: UndoPayload) => {
+        warningHaptic(); // silme geri bildirimi
         onUndoRef.current = payload.onUndo;
         setMessage(payload.message);
         setDurationMs(payload.durationMs ?? 4500);

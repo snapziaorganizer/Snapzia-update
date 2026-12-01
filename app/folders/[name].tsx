@@ -290,6 +290,8 @@ export default function FolderDetailScreen() {
                         <ScreenshotCard
                             id={item.id}
                             image={item.image}
+                            text={item.text}
+                            createdAt={item.createdAt}
                             categoryKey={item.categoryKey}
                             title={item.title}
                             favoriteActive={favoriteIdSet.has(item.id)}

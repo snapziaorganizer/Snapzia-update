@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Modal, View, Text, Pressable, Animated } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "../../i18n/useTranslation";
 import { fg, themed } from "../../theme/theme";
 
 // ML Kit'in desteklediği tüm 59 dil (BCP-47 kodları)
@@ -71,6 +72,7 @@ type PendingRequest = { lang: string; resolve: (v: boolean) => void };
 export let _setPending: ((r: PendingRequest | null) => void) | null = null;
 
 export default function LanguagePackModal() {
+    const { t } = useTranslation();
     const [pending, setPending] = useState<PendingRequest | null>(null);
     const scaleAnim = useRef(new Animated.Value(0.85)).current;
     const opacityAnim = useRef(new Animated.Value(0)).current;
@@ -106,23 +108,23 @@ export default function LanguagePackModal() {
                         <View style={s.iconWrap}>
                             <Ionicons name="language-outline" size={26} color={fg("#2F80ED")} />
                         </View>
-                        <Text style={s.title}>Dil Paketi</Text>
+                        <Text style={s.title}>{t("languagePack.title")}</Text>
                         <Text style={s.body}>
                             <Text style={s.langName}>{langName}</Text>
-                            {" "}metin tespit edildi. Daha doğru analiz için dil paketi indirilebilir (~20MB, offline destek).
+                            {" · "}{t("languagePack.body")}
                         </Text>
                         <View style={s.btnRow}>
                             <Pressable
                                 style={({ pressed }) => [s.btn, s.btnCancel, pressed && s.btnPressed]}
                                 onPress={() => dismiss(false)}
                             >
-                                <Text style={s.btnCancelText}>Daha sonra</Text>
+                                <Text style={s.btnCancelText}>{t("languagePack.later")}</Text>
                             </Pressable>
                             <Pressable
                                 style={({ pressed }) => [s.btn, s.btnPrimary, pressed && s.btnPressed]}
                                 onPress={() => dismiss(true)}
                             >
-                                <Text style={s.btnPrimaryText}>İndir</Text>
+                                <Text style={s.btnPrimaryText}>{t("languagePack.download")}</Text>
                             </Pressable>
                         </View>
                     </Pressable>

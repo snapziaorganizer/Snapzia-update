@@ -41,9 +41,9 @@ export default function FolderCard({
     onLongPress,
     isSecret
 }: Props) {
-    const { t, language } = useTranslation();
+    const { t } = useTranslation();
     const c = getStyles(tone, isSecret);
-    const itemLabel = language === "tr" ? "öğe" : count === 1 ? "item" : "items";
+    const itemLabel = t(count === 1 ? "common.itemOne" : "common.itemMany");
     const appliedIcon = isSecret ? "lock-closed-outline" : iconName;
 
     return (

@@ -1,5 +1,17 @@
 export const tr = {
+    languagePack: {
+        title: "Dil Paketi",
+        body: "Bu dilde metin tespit edildi. Daha doğru analiz için dil paketi indirilebilir (~20MB, çevrimdışı).",
+        later: "Daha sonra",
+        download: "İndir",
+    },
+
     common: {
+        undo: "Geri Al",
+        deletedItem: "\"{{title}}\" silindi",
+        ad: "Reklam",
+        itemOne: "öğe",
+        itemMany: "öğe",
         ok: "Tamam",
         cancel: "Vazgeç",
         close: "Kapat",
@@ -163,6 +175,7 @@ export const tr = {
     },
 
     settings: {
+        scanDates: "{{count}} görüntüde yaklaşan tarih bulundu",
         theme: "Tema",
         themeSystem: "Sistem",
         themeLight: "Açık",
@@ -366,6 +379,7 @@ export const tr = {
     },
 
     notifications: {
+        channelName: "Yeni Ekran Görüntüleri",
         newScreenshotTitle: "📸 Yeni ekran görüntüsü",
         newScreenshotBody: "{{count}} yeni ekran görüntüsü bulundu. Eklemek için dokun.",
     },

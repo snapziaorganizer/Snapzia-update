@@ -1,5 +1,17 @@
 export const de = {
+    languagePack: {
+        title: "Sprachpaket",
+        body: "Text in dieser Sprache erkannt. Für eine bessere Analyse ein Sprachpaket laden (~20 MB, offline).",
+        later: "Später",
+        download: "Laden",
+    },
+
     common: {
+        undo: "Rückgängig",
+        deletedItem: "\"{{title}}\" gelöscht",
+        ad: "Anzeige",
+        itemOne: "Element",
+        itemMany: "Elemente",
         ok: "OK",
         cancel: "Abbrechen",
         close: "Schließen",
@@ -163,6 +175,7 @@ export const de = {
     },
 
     settings: {
+        scanDates: "Anstehende Termine in {{count}} Screenshot(s)",
         theme: "Design",
         themeSystem: "System",
         themeLight: "Hell",
@@ -366,6 +379,7 @@ export const de = {
     },
 
     notifications: {
+        channelName: "Neue Screenshots",
         newScreenshotTitle: "📸 Neuer Screenshot",
         newScreenshotBody: "{{count}} neuer Screenshot(s) gefunden. Antippen, um hinzuzufügen.",
     },

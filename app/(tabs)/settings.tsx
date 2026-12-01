@@ -23,6 +23,7 @@ import { useTheme } from "../../src/theme/ThemeProvider";
 import { clearIosSeen } from "../../src/services/screenshotScanner";
 import { Platform } from "react-native";
 import { fg, themed } from "../../src/theme/theme";
+import { successHaptic } from "../../src/utils/haptics";
 
 type IntervalOption = { labelKey: string; value: number };
 
@@ -131,6 +132,7 @@ export default function SettingsScreen() {
     const [clearConfirmVisible, setClearConfirmVisible] = useState(false);
     const [scanResultVisible, setScanResultVisible] = useState(false);
     const [scanResultCount, setScanResultCount] = useState(0);
+    const [scanResultDated, setScanResultDated] = useState(0);
     const [scanResultCategories, setScanResultCategories] = useState<string[]>([]);
     const [scanning, setScanning] = useState(false);
     const [mediaPermission, setMediaPermission] = useState<"granted" | "denied" | "undetermined" | null>(null);
@@ -203,6 +205,8 @@ export default function SettingsScreen() {
         setScanning(false);
         setScanResultCount(res.added);
         setScanResultCategories(res.categories ?? []);
+        setScanResultDated(res.dated ?? 0);
+        if (res.added > 0) successHaptic();
         setScanResultVisible(true);
         // Tarama tamamlandıktan sonra reklam göster (frekans kurallarına uyarsa)
         setTimeout(() => { showInterstitialAd(); }, 800);
@@ -681,6 +685,7 @@ export default function SettingsScreen() {
                     visible={scanResultVisible}
                     count={scanResultCount}
                     categories={scanResultCategories}
+                    dated={scanResultDated}
                     onClose={() => setScanResultVisible(false)}
                 />
 
@@ -1034,11 +1039,13 @@ function ScanResultModal({
     visible,
     count,
     categories,
+    dated,
     onClose,
 }: {
     visible: boolean;
     count: number;
     categories: string[];
+    dated: number;
     onClose: () => void;
 }) {
     const { t } = useTranslation();
@@ -1103,6 +1110,9 @@ function ScanResultModal({
                                     </View>
                                 ))}
                             </View>
+                        )}
+                        {dated > 0 && (
+                            <Text style={sr.body}>📅 {t("settings.scanDates", { count: dated })}</Text>
                         )}
                         <Pressable
                             style={({ pressed }) => [sr.btn, pressed && sr.btnPressed]}

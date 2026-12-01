@@ -1,5 +1,17 @@
 export const ru = {
+    languagePack: {
+        title: "Языковой пакет",
+        body: "Обнаружен текст на этом языке. Скачайте языковой пакет для лучшего анализа (~20 МБ, офлайн).",
+        later: "Позже",
+        download: "Скачать",
+    },
+
     common: {
+        undo: "Отменить",
+        deletedItem: "«{{title}}» удалено",
+        ad: "Реклама",
+        itemOne: "элем.",
+        itemMany: "элем.",
         ok: "ОК",
         cancel: "Отмена",
         close: "Закрыть",
@@ -163,6 +175,7 @@ export const ru = {
     },
 
     settings: {
+        scanDates: "Предстоящие даты на скриншотах: {{count}}",
         theme: "Тема",
         themeSystem: "Системная",
         themeLight: "Светлая",
@@ -366,6 +379,7 @@ export const ru = {
     },
 
     notifications: {
+        channelName: "Новые скриншоты",
         newScreenshotTitle: "📸 Новый скриншот",
         newScreenshotBody: "Найдено {{count}} новых скриншот(ов). Нажмите для добавления.",
     },

@@ -18,7 +18,7 @@ async function getLanguage(): Promise<Language> {
 export async function ensureNotificationPermission() {
     if (Platform.OS === "android") {
         await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-            name: "Yeni Ekran Görüntüleri",
+            name: t(await getLanguage(), "notifications.channelName"),
             importance: Notifications.AndroidImportance.HIGH,
             vibrationPattern: [0, 250, 250, 250],
             lightColor: "#2F80ED",

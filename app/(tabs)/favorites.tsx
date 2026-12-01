@@ -306,6 +306,8 @@ export default function FavoritesScreen() {
                                                 key={ss.id}
                                                 id={ss.id}
                                                 image={ss.image}
+                                                text={ss.text}
+                                                createdAt={ss.createdAt}
                                                 localUri={ss.localUri}
                                                 categoryKey={ss.categoryKey}
                                                 title={ss.title}

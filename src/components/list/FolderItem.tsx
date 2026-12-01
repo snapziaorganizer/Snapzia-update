@@ -12,8 +12,8 @@ type Props = {
 };
 
 export default function FolderItem({ title, count, isCustom, onPress, onLongPress }: Props) {
-  const { language } = useTranslation();
-  const itemLabel = language === "tr" ? "öğe" : count === 1 ? "item" : "items";
+  const { t } = useTranslation();
+  const itemLabel = t(count === 1 ? "common.itemOne" : "common.itemMany");
 
   return (
     <Pressable

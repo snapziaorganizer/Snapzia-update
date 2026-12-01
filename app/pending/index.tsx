@@ -258,7 +258,6 @@ function UndoToastWrapper() {
             visible={visible}
             message={message}
             durationMs={durationMs}
-            actionLabel="Geri Al"
             onAction={undo}
             onDismiss={hideUndo}
         />
@@ -298,7 +297,7 @@ export default function PendingScreen() {
         const deleted = selectedItem;
         removePending(deleted.id);
         showUndo({
-            message: `"${deleted.title}" silindi`,
+            message: t("common.deletedItem", { title: deleted.title }),
             durationMs: 4500,
             onUndo: () => addPending(deleted),
         });
@@ -373,6 +372,8 @@ export default function PendingScreen() {
                                                 <ScreenshotCard
                                                     id={ss.id}
                                                     image={ss.image}
+                                                    text={ss.text}
+                                                    createdAt={ss.createdAt}
                                                     title={ss.title}
                                                     categoryKey={ss.categoryKey}
                                                     onPress={() => {

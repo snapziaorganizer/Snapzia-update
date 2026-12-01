@@ -3,6 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { File, Directory, Paths } from "expo-file-system";
 import type { ScreenshotItem } from "../data/mockScreenshots";
 import { rebaseItem, resolveFileUri } from "../utils/assetUri";
+import { findDuplicateGroups } from "../utils/findDuplicates";
 
 function getScreenshotsDir() {
     return new Directory(Paths.document, "screenshots");
@@ -38,52 +39,6 @@ function buildTitle(item: ScreenshotItem): string {
         d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
     const app = APP_FROM_NAME_RE.exec(item.title ?? "")?.[1]?.replace(/[_\-]+/g, " ");
     return `${app || "Screenshot"} · ${when}`;
-}
-
-// ── Duplicate tespiti ─────────────────────────────────────────────────────────
-// İki SS duplicate sayılır eğer:
-//   1. createdAt farkı ±3 saniye içindeyse, VEYA
-//   2. OCR metni birebir aynıysa (boş değilse)
-// İstisna: biri diğerinin düzenlenmiş kopyasıysa (editedFrom) duplicate sayılmaz.
-// Sonuç: birbirine benzeyen çiftlerin listesi [[a, b], [c, d], ...]
-export function findDuplicateGroups(items: ScreenshotItem[]): ScreenshotItem[][] {
-    const groups: ScreenshotItem[][] = [];
-    const visited = new Set<string>();
-
-    for (let i = 0; i < items.length; i++) {
-        if (visited.has(items[i].id)) continue;
-
-        const group: ScreenshotItem[] = [items[i]];
-
-        for (let j = i + 1; j < items.length; j++) {
-            if (visited.has(items[j].id)) continue;
-
-            const a = items[i];
-            const b = items[j];
-
-            // Orijinal ↔ düzenlenmiş kopya çifti duplicate değildir
-            if (a.editedFrom === b.id || b.editedFrom === a.id) continue;
-
-            const timeDiff = Math.abs((a.createdAt ?? 0) - (b.createdAt ?? 0));
-            const sameTime = timeDiff <= 3000;
-
-            const aText = (a.text ?? "").trim();
-            const bText = (b.text ?? "").trim();
-            const sameText = aText.length > 10 && aText === bText;
-
-            if (sameTime || sameText) {
-                group.push(b);
-                visited.add(b.id);
-            }
-        }
-
-        if (group.length > 1) {
-            visited.add(items[i].id);
-            groups.push(group);
-        }
-    }
-
-    return groups;
 }
 
 type ScreenshotsContextValue = {

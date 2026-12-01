@@ -73,7 +73,6 @@ function GlobalUndoToast() {
             visible={visible}
             message={message}
             durationMs={durationMs}
-            actionLabel="Geri Al"
             onAction={undo}
             onDismiss={hideUndo}
         />

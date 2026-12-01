@@ -1,5 +1,17 @@
 export const it = {
+    languagePack: {
+        title: "Pacchetto lingua",
+        body: "Rilevato testo in questa lingua. Scarica un pacchetto per un'analisi migliore (~20 MB, offline).",
+        later: "Più tardi",
+        download: "Scarica",
+    },
+
     common: {
+        undo: "Annulla",
+        deletedItem: "\"{{title}}\" eliminato",
+        ad: "Pubblicità",
+        itemOne: "elemento",
+        itemMany: "elementi",
         ok: "OK",
         cancel: "Annulla",
         close: "Chiudi",
@@ -163,6 +175,7 @@ export const it = {
     },
 
     settings: {
+        scanDates: "Date in arrivo in {{count}} screenshot",
         theme: "Tema",
         themeSystem: "Sistema",
         themeLight: "Chiaro",
@@ -366,6 +379,7 @@ export const it = {
     },
 
     notifications: {
+        channelName: "Nuovi screenshot",
         newScreenshotTitle: "📸 Nuovo screenshot",
         newScreenshotBody: "{{count}} nuovo/i screenshot trovato/i. Tocca per aggiungere.",
     },

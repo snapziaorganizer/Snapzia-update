@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { View, Text, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { themed } from "../../theme/theme";
+import { useTranslation } from "../../i18n/useTranslation";
 
 type UndoToastProps = {
     visible: boolean;
@@ -16,11 +17,12 @@ export default function UndoToast({
     visible,
     message,
     durationMs = 4500,
-    actionLabel = "Geri Al",
+    actionLabel,
     onAction,
     onDismiss,
 }: UndoToastProps) {
     const insets = useSafeAreaInsets();
+    const { t: translate } = useTranslation();
     useEffect(() => {
         if (!visible) return;
         const t = setTimeout(() => onDismiss(), durationMs);
@@ -43,7 +45,7 @@ export default function UndoToast({
                     }}
                     style={styles.btn}
                 >
-                    <Text style={styles.btnText}>{actionLabel}</Text>
+                    <Text style={styles.btnText}>{actionLabel ?? translate("common.undo")}</Text>
                 </Pressable>
             </View>
         </View>

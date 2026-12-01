@@ -7,6 +7,7 @@ import { useScreenshots } from "../store/screenshots";
 import { useAppSettings } from "../store/appSettings";
 import { ensureNotificationPermission, notifyNewScreenshots } from "../utils/notifications";
 import { markIosSeen, scanForNewScreenshots } from "../services/screenshotScanner";
+import { detectUpcomingDate } from "../utils/detectDate";
 
 let iosLaunchScanDone = false;
 
@@ -62,7 +63,12 @@ export function useScreenshotScanner() {
                 if (ok) await notifyNewScreenshots(res.added);
             }
 
-            return { added: res.added, categories: res.items.map((item) => item.categoryKey) };
+            return {
+                added: res.added,
+                categories: res.items.map((item) => item.categoryKey),
+                dated: res.items.filter((item) => detectUpcomingDate(item.text, { createdAt: item.createdAt }))
+                    .length,
+            };
         } catch {
             return { added: 0 };
         } finally {

@@ -11,7 +11,7 @@ export default function DuplicatesScreen() {
     const router = useRouter();
     const insets = useSafeAreaInsets();
     const { duplicateGroups, removeMultiple } = useScreenshots();
-    const { t } = useTranslation();
+    const { t, language } = useTranslation();
 
     const handleDeleteGroup = (groupIndex: number) => {
         const group = duplicateGroups[groupIndex];
@@ -101,7 +101,7 @@ export default function DuplicatesScreen() {
                                         )}
                                         {ss.createdAt ? (
                                             <Text style={styles.previewDate}>
-                                                {new Date(ss.createdAt).toLocaleTimeString("tr-TR", {
+                                                {new Date(ss.createdAt).toLocaleTimeString(language, {
                                                     hour: "2-digit",
                                                     minute: "2-digit",
                                                 })}

@@ -221,7 +221,7 @@ export default function HomeScreen() {
         removeScreenshotFromAllFolders(item.id);
 
         showUndo({
-            message: `"${item.title}" silindi`,
+            message: t("common.deletedItem", { title: item.title }),
             durationMs: 4500,
             onUndo: () => {
                 addScreenshot(item);
@@ -486,6 +486,8 @@ export default function HomeScreen() {
                                             key={ss.id}
                                             id={ss.id}
                                             image={ss.image}
+                                            text={ss.text}
+                                            createdAt={ss.createdAt}
                                             localUri={ss.localUri}
                                             categoryKey={ss.categoryKey}
                                             title={ss.title}

@@ -27,6 +27,7 @@ import AssetImage from "../../src/components/ui/AssetImage";
 import { detectUpcomingDate } from "../../src/utils/detectDate";
 import { resolveFileUri } from "../../src/utils/assetUri";
 import { bg, fg, themed } from "../../src/theme/theme";
+import { tapHaptic } from "../../src/utils/haptics";
 // ─────────────────────────────────────────────────────────────────────────────
 
 function ActionRow({
@@ -186,6 +187,7 @@ export default function ScreenshotDetail() {
 
     const toggleFavorite = () => {
         if (!item) return;
+        tapHaptic();
         favoriteActive ? removeFavorite(item.id) : addFavorite(item);
     };
 

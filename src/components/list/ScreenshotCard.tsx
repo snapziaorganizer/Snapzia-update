@@ -1,8 +1,11 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { View, Text, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import AssetImage from "../ui/AssetImage";
 import { fg, themed } from "../../theme/theme";
+import { useTranslation } from "../../i18n/useTranslation";
+import { detectUpcomingDate } from "../../utils/detectDate";
+import { tapHaptic } from "../../utils/haptics";
 
 export type CardSize = "small" | "medium" | "large";
 
@@ -24,6 +27,10 @@ type ScreenshotCardProps = {
 
     compact?: boolean;
     isSavedLocally?: boolean;
+
+    // metinde yaklasan tarih varsa rozet gosterilir
+    text?: string;
+    createdAt?: number;
 
     // selection mode
     selectionMode?: boolean;
@@ -62,6 +69,8 @@ export default function ScreenshotCard({
     showFavoriteButton = true,
     compact = false,
     isSavedLocally = false,
+    text,
+    createdAt,
     selectionMode = false,
     selected = false,
 }: ScreenshotCardProps) {
@@ -69,12 +78,23 @@ export default function ScreenshotCard({
     const titleFontSize = getTitleFontSize(size);
     const subFontSize = getSubFontSize(size);
     const displayUri = localUri ?? image;
+    const { language } = useTranslation();
+    const hasDate = useMemo(
+        () => !!detectUpcomingDate(text, { createdAt, language }),
+        [text, createdAt, language]
+    );
 
     return (
         <Pressable
             style={[styles.card, compact && styles.cardCompact, selected && styles.cardSelected]}
             onPress={onPress}
-            onLongPress={onLongPress}
+            onLongPress={
+                onLongPress &&
+                (() => {
+                    tapHaptic();
+                    onLongPress();
+                })
+            }
             delayLongPress={260}
         >
             <View style={{ position: "relative" }}>
@@ -85,6 +105,11 @@ export default function ScreenshotCard({
                 {isSavedLocally && !selectionMode && (
                     <View style={styles.savedBadge}>
                         <Ionicons name="cloud-done" size={12} color="#fff" />
+                    </View>
+                )}
+                {hasDate && (
+                    <View style={styles.dateBadge}>
+                        <Ionicons name="calendar" size={12} color="#fff" />
                     </View>
                 )}
                 {selectionMode && (
@@ -106,7 +131,10 @@ export default function ScreenshotCard({
                     </View>
 
                     {showFavoriteButton && !!onToggleFavorite && (
-                        <Pressable onPress={() => onToggleFavorite(id)} hitSlop={10} style={styles.favBtn}>
+                        <Pressable onPress={() => {
+                            tapHaptic();
+                            onToggleFavorite(id);
+                        }} hitSlop={10} style={styles.favBtn}>
                             <Ionicons
                                 name={favoriteActive ? "heart" : "heart-outline"}
                                 size={18}
@@ -166,6 +194,17 @@ const styles = themed({
     checkCircleActive: {
         backgroundColor: "#2F80ED",
         borderColor: "#2F80ED",
+    },
+    dateBadge: {
+        position: "absolute",
+        top: 8,
+        left: 8,
+        width: 22,
+        height: 22,
+        borderRadius: 8,
+        backgroundColor: "#7C3AED",
+        alignItems: "center",
+        justifyContent: "center",
     },
     savedBadge: {
         position: "absolute",

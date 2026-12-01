@@ -4,29 +4,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 const DECLINED_PREFIX = "lang_declined_";
 const ACCEPTED_PREFIX = "lang_accepted_";
 
-const LANG_DISPLAY_NAME: Record<string, string> = {
-    fr: "Fransızca",
-    de: "Almanca",
-    es: "İspanyolca",
-    it: "İtalyanca",
-    pt: "Portekizce",
-    ru: "Rusça",
-    ar: "Arapça",
-    zh: "Çince",
-    ja: "Japonca",
-    ko: "Korece",
-    nl: "Hollandaca",
-    pl: "Lehçe",
-    sv: "İsveççe",
-    da: "Danca",
-    fi: "Fince",
-    no: "Norveççe",
-    cs: "Çekçe",
-    ro: "Romence",
-    hu: "Macarca",
-    uk: "Ukraynaca",
-};
-
 // ─── In-memory state (uygulama yaşam süresi boyunca geçerli) ─────────────────
 // Kullanıcının bu oturumda kabul/reddettiği diller — storage'a yazmayı beklemez
 const _memAccepted = new Set<string>();
@@ -98,7 +75,7 @@ export async function promptModelDownload(lang: string): Promise<boolean> {
     if (existing) return existing;
 
     // 4. Yeni modal aç ve Promise'i kaydet
-    const langName = LANG_DISPLAY_NAME[lang] ?? lang.toUpperCase();
+    const langName = lang.toUpperCase();
 
     const promise = new Promise<boolean>((resolve) => {
         if (!_showModal) {

@@ -1,5 +1,17 @@
 export const en = {
+    languagePack: {
+        title: "Language pack",
+        body: "Text in this language was detected. Download a language pack for better analysis (~20 MB, works offline).",
+        later: "Later",
+        download: "Download",
+    },
+
     common: {
+        undo: "Undo",
+        deletedItem: "\"{{title}}\" deleted",
+        ad: "Ad",
+        itemOne: "item",
+        itemMany: "items",
         ok: "OK",
         cancel: "Cancel",
         close: "Close",
@@ -163,6 +175,7 @@ export const en = {
     },
 
     settings: {
+        scanDates: "Upcoming dates found in {{count}} screenshot(s)",
         theme: "Theme",
         themeSystem: "System",
         themeLight: "Light",
@@ -366,6 +379,7 @@ export const en = {
     },
 
     notifications: {
+        channelName: "New screenshots",
         newScreenshotTitle: "📸 New screenshot",
         newScreenshotBody: "{{count}} new screenshot(s) found. Tap to add.",
     },

@@ -1,5 +1,17 @@
 export const fr = {
+    languagePack: {
+        title: "Pack de langue",
+        body: "Du texte dans cette langue a été détecté. Téléchargez un pack pour une meilleure analyse (~20 Mo, hors ligne).",
+        later: "Plus tard",
+        download: "Télécharger",
+    },
+
     common: {
+        undo: "Annuler",
+        deletedItem: "\"{{title}}\" supprimé",
+        ad: "Publicité",
+        itemOne: "élément",
+        itemMany: "éléments",
         ok: "OK",
         cancel: "Annuler",
         close: "Fermer",
@@ -163,6 +175,7 @@ export const fr = {
     },
 
     settings: {
+        scanDates: "Dates à venir dans {{count}} capture(s)",
         theme: "Thème",
         themeSystem: "Système",
         themeLight: "Clair",
@@ -366,6 +379,7 @@ export const fr = {
     },
 
     notifications: {
+        channelName: "Nouvelles captures",
         newScreenshotTitle: "📸 Nouvelle capture",
         newScreenshotBody: "{{count}} nouvelle(s) capture(s) trouvée(s). Appuyez pour ajouter.",
     },
