@@ -20,6 +20,7 @@ import { useTranslation } from "../../src/i18n/useTranslation";
 import { useUndo } from "../../src/store/undo";
 import type { CategoryKey } from "../../src/data/mockScreenshots";
 import { useAdManager } from "../../src/hooks/useAdManager";
+import { useVisibleDuplicates } from "../../src/hooks/useVisibleDuplicates";
 import { useReminders } from "../../src/store/useReminders";
 import { onFavoriteAdded } from "../../src/hooks/useInAppReview";
 import { resolveFileUri } from "../../src/utils/assetUri";
@@ -37,7 +38,8 @@ export default function HomeScreen() {
     const [query, setQuery] = useState("");
     const [activeCategoryKey, setActiveCategoryKey] = useState<CategoryKey | "all">("all");
 
-    const { screenshots, removeScreenshot, addScreenshot, updateScreenshotCategory, removeMultiple, restoreMultiple, saveMultipleLocally, duplicateCount } = useScreenshots();
+    const { screenshots, removeScreenshot, addScreenshot, updateScreenshotCategory, removeMultiple, restoreMultiple, saveMultipleLocally } = useScreenshots();
+    const { duplicateCount } = useVisibleDuplicates();
     const { pending, removePending, addPending } = usePending();
     const { pendingCount } = usePending();
 
@@ -497,6 +499,10 @@ export default function HomeScreen() {
                                     </Text>
                                 </View>
                             </View>
+                            <Pressable style={styles.emptyBtn} onPress={() => router.push("/settings")}>
+                                <Ionicons name="scan-outline" size={18} color="#fff" />
+                                <Text style={styles.emptyBtnText}>{t("home.emptyAction")}</Text>
+                            </Pressable>
                         </View>
                     ) : (
                         <Text style={styles.empty}>{t("home.emptyNoResults")}</Text>
@@ -805,6 +811,8 @@ const styles = themed({
         lineHeight: 20,
         marginTop: 4,
     },
+    emptyBtn: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#2F80ED", borderRadius: 14, paddingHorizontal: 20, paddingVertical: 12, marginTop: 18 },
+    emptyBtnText: { color: "#fff", fontWeight: "800", fontSize: 14 },
     emptySteps: {
         width: "100%",
         marginTop: 16,

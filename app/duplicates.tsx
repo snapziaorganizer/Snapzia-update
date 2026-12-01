@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useScreenshots } from "../src/store/screenshots";
+import { useVisibleDuplicates } from "../src/hooks/useVisibleDuplicates";
 import { useTranslation } from "../src/i18n/useTranslation";
 import AssetImage from "../src/components/ui/AssetImage";
 import { fg, themed } from "../src/theme/theme";
@@ -12,7 +13,8 @@ import { formatSize, sumFileSizes } from "../src/utils/fileSize";
 export default function DuplicatesScreen() {
     const router = useRouter();
     const insets = useSafeAreaInsets();
-    const { duplicateGroups, removeMultiple } = useScreenshots();
+    const { removeMultiple } = useScreenshots();
+    const { duplicateGroups } = useVisibleDuplicates();
     const { t, language } = useTranslation();
 
     // Her grupta en yeni olan ilk sirada: "Korunacak" rozeti ve silme ayni ogeyi kullanir

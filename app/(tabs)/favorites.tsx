@@ -312,6 +312,9 @@ export default function FavoritesScreen() {
                             <Ionicons name="heart-outline" size={30} color={fg("#9AA0A6")} />
                             <Text style={styles.emptyTitle}>{t("favorites.emptyTitle")}</Text>
                             <Text style={styles.emptyDesc}>{t("favorites.empty")}</Text>
+                            <Pressable style={styles.emptyBtn} onPress={() => router.push("/")}>
+                                <Text style={styles.emptyBtnText}>{t("favorites.emptyAction")}</Text>
+                            </Pressable>
                         </View>
                     ) : filteredSorted.length === 0 ? (
                         <View style={styles.emptyWrap}>
@@ -589,6 +592,8 @@ const styles = themed({
         gap: 8,
     },
     emptyTitle: { fontSize: 16, fontWeight: "900", color: "#111", marginTop: 6 },
+    emptyBtn: { backgroundColor: "#2F80ED", borderRadius: 14, paddingHorizontal: 20, paddingVertical: 12, marginTop: 14 },
+    emptyBtnText: { color: "#fff", fontWeight: "800", fontSize: 14 },
     emptyDesc: { textAlign: "center", color: "#6B7280", fontWeight: "700" },
 
     modalOverlay: {

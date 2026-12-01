@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useReminderStore } from "../../store/reminderStore";
+import { useFolders } from "../../store/folders";
 import { useTranslation } from "../../i18n/useTranslation";
 import type { ReminderItem } from "../../store/reminderStore";
 import { fg, themed } from "../../theme/theme";
@@ -13,8 +14,10 @@ export default function ReminderBanner() {
     const router = useRouter();
     const insets = useSafeAreaInsets();
     const { reminders, markCompleted } = useReminderStore();
+    const { secretHiddenIds } = useFolders();
 
     const [current, setCurrent] = useState<ReminderItem | null>(null);
+    const hidden = !!current && secretHiddenIds.has(current.screenshotId);
     const translateY = useRef(new Animated.Value(-120)).current;
     const visible = useRef(false);
 
@@ -71,7 +74,7 @@ export default function ReminderBanner() {
         >
             <Pressable
                 style={styles.inner}
-                onPress={() => dismiss(`/screenshot/${current.screenshotId}`)}
+                onPress={() => dismiss(hidden ? undefined : `/screenshot/${current.screenshotId}`)}
             >
                 <View style={styles.iconWrap}>
                     <Ionicons name="alarm" size={20} color={fg("#7C3AED")} />
@@ -79,7 +82,7 @@ export default function ReminderBanner() {
                 <View style={styles.textWrap}>
                     <Text style={styles.label}>{t("reminders.bannerLabel")}</Text>
                     <Text style={styles.title} numberOfLines={1}>
-                        {current.title}
+                        {hidden ? t("folders.secretFolder") : current.title}
                     </Text>
                 </View>
                 <Pressable onPress={() => dismiss()} hitSlop={10} style={styles.closeBtn}>

@@ -13,6 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BannerAd, BannerAdSize, TestIds } from "react-native-google-mobile-ads";
 import { useReminders } from "../src/store/useReminders";
+import { useFolders } from "../src/store/folders";
 import { useTranslation } from "../src/i18n/useTranslation";
 import NativeAdCard from "../src/components/list/NativeAdCard";
 import { injectAds } from "../src/utils/injectAds";
@@ -34,6 +35,7 @@ export default function RemindersScreen() {
     const insets = useSafeAreaInsets();
     const { t } = useTranslation();
     const { reminders, cancelReminder, removeReminder, isPremium } = useReminders();
+    const { secretHiddenIds } = useFolders();
     const [activeTab, setActiveTab] = useState<Tab>("active");
     const [cancelTarget, setCancelTarget] = useState<{ item: ReminderItem; mode: "cancel" | "delete" } | null>(null);
 
@@ -81,6 +83,7 @@ export default function RemindersScreen() {
 
         const reminder: ReminderItem = item.items[0];
         if (!reminder) return null;
+        const hidden = secretHiddenIds.has(reminder.screenshotId);
 
         const date = new Date(
             isHistory ? (reminder.completedAt ?? reminder.dueDate) : reminder.dueDate
@@ -95,16 +98,22 @@ export default function RemindersScreen() {
         return (
             <Pressable
                 style={[styles.card, isHistory && styles.cardHistory]}
-                onPress={() => router.push(`/screenshot/${reminder.screenshotId}`)}
+                onPress={() => { if (!hidden) router.push(`/screenshot/${reminder.screenshotId}`); }}
             >
-                <AssetImage
-                    source={{ uri: reminder.screenshotUri }}
-                    style={styles.thumbnail}
-                    resizeMode="cover"
-                />
+                {hidden ? (
+                    <View style={[styles.thumbnail, { alignItems: "center", justifyContent: "center" }]}>
+                        <Ionicons name="lock-closed" size={22} color={fg("#7C3AED")} />
+                    </View>
+                ) : (
+                    <AssetImage
+                        source={{ uri: reminder.screenshotUri }}
+                        style={styles.thumbnail}
+                        resizeMode="cover"
+                    />
+                )}
                 <View style={styles.cardBody}>
                     <Text style={styles.cardTitle} numberOfLines={2}>
-                        {reminder.title}
+                        {hidden ? t("folders.secretFolder") : reminder.title}
                     </Text>
                     <View style={styles.dateRow}>
                         <Ionicons
