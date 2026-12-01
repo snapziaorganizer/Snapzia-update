@@ -144,7 +144,7 @@ export default function FolderDetailScreen() {
 
     const needsLock = isSecret && !unlocked;
     React.useEffect(() => {
-        if (!needsLock) return;
+        if (!needsLock || !customFolder?.biometric) return;
         let alive = true;
         (async () => {
             try {
@@ -155,7 +155,7 @@ export default function FolderDetailScreen() {
             } catch {}
         })();
         return () => { alive = false; };
-    }, [needsLock]);
+    }, [needsLock, customFolder?.biometric]);
 
     // Kilit açma PIN doğrulama
     const handleLockPinSubmit = () => {

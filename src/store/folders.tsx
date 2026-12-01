@@ -6,13 +6,14 @@ export type CustomFolder = {
     title: string;
     screenshotIds: string[];
     isSecret?: boolean;
+    biometric?: boolean; // parmak izi/Face ID ile açma (kullanıcı seçer, varsayılan kapalı)
     pin?: string; // 4 haneli PIN (hash yerine basit string, cihazda saklanıyor)
 };
 
 type FolderContextValue = {
     customFolders: CustomFolder[];
     addFolder: (title: string) => void;
-    addSecretFolder: (title: string, pin: string) => void;
+    addSecretFolder: (title: string, pin: string, biometric?: boolean) => void;
     removeFolder: (id: string) => void;
 
     findCustomFolderByTitle: (title: string) => CustomFolder | undefined;
@@ -74,13 +75,13 @@ export function FoldersProvider({ children }: { children: React.ReactNode }) {
         });
     };
 
-    const addSecretFolder = (title: string, pin: string) => {
+    const addSecretFolder = (title: string, pin: string, biometric?: boolean) => {
         const clean = title.trim();
         if (!clean || pin.length !== 4) return;
         setCustomFolders((prev) => {
             const exists = prev.some((f) => f.title.toLowerCase() === clean.toLowerCase());
             if (exists) return prev;
-            return [{ id: `secret-${Date.now()}`, title: clean, screenshotIds: [], isSecret: true, pin }, ...prev];
+            return [{ id: `secret-${Date.now()}`, title: clean, screenshotIds: [], isSecret: true, pin, ...(biometric ? { biometric: true } : {}) }, ...prev];
         });
     };
 

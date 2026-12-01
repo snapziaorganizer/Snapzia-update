@@ -1,4 +1,5 @@
-import { View, Text, Pressable, FlatList, Modal, TextInput, Animated } from "react-native";
+import { View, Text, Pressable, FlatList, Modal, TextInput, Animated, Switch } from "react-native";
+import * as LocalAuthentication from "expo-local-authentication";
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo, useState, useRef, useEffect } from "react";
 import { useRouter } from "expo-router";
@@ -238,6 +239,21 @@ export default function FoldersScreen() {
     const [secretPinError, setSecretPinError] = useState("");
     const [secretPinStep, setSecretPinStep] = useState<"set" | "confirm">("set");
     const [firstPin, setFirstPin] = useState("");
+    const [bioSupported, setBioSupported] = useState(false);
+    const [bioChoice, setBioChoice] = useState(false);
+
+    // Seçenek yalnız cihazda parmak izi/Face ID kayıtlıysa gösterilir
+    useEffect(() => {
+        if (!secretNameModalVisible) return;
+        setBioChoice(false);
+        (async () => {
+            try {
+                setBioSupported((await LocalAuthentication.hasHardwareAsync()) && (await LocalAuthentication.isEnrolledAsync()));
+            } catch {
+                setBioSupported(false);
+            }
+        })();
+    }, [secretNameModalVisible]);
 
     // Delete modal
     const [deleteModalVisible, setDeleteModalVisible] = useState(false);
@@ -292,7 +308,7 @@ export default function FoldersScreen() {
                 setSecretPinStep("set");
                 setFirstPin("");
             } else {
-                addSecretFolder(secretFolderName.trim(), pin);
+                addSecretFolder(secretFolderName.trim(), pin, bioSupported && bioChoice);
                 setSecretPinModalVisible(false);
                 setSecretFolderName("");
                 setFirstPin("");
@@ -524,6 +540,13 @@ export default function FoldersScreen() {
                                 onChangeText={setSecretFolderName}
                                 autoFocus
                             />
+                            {bioSupported && (
+                                <View style={styles.bioRow}>
+                                    <Ionicons name="finger-print" size={20} color={fg("#7C3AED")} />
+                                    <Text style={styles.bioText}>{t("folders.useBiometric")}</Text>
+                                    <Switch value={bioChoice} onValueChange={setBioChoice} trackColor={{ true: "#7C3AED" }} />
+                                </View>
+                            )}
                             <View style={styles.modalActions}>
                                 <Pressable style={[styles.modalBtn, styles.cancel]} onPress={() => setSecretNameModalVisible(false)}>
                                     <Text style={styles.modalBtnText}>{t("common.cancel")}</Text>
@@ -622,6 +645,8 @@ const styles = themed({
     modalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10 },
     modalTitle: { color: "#111", fontSize: 16, fontWeight: "800" },
     modalInput: { color: "#111", height: 46, borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 12, paddingHorizontal: 12, marginBottom: 12, backgroundColor: "#fff" },
+    bioRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14 },
+    bioText: { flex: 1, color: "#111", fontWeight: "600" },
     modalActions: { flexDirection: "row", gap: 10 },
     modalBtn: { flex: 1, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center" },
     cancel: { backgroundColor: "#EDEFF2" },
