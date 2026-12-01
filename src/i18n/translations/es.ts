@@ -79,6 +79,7 @@ export const es = {
         keepBadge: "Conservar",
         dupBadge: "Copia",
         deleteGroup: "Eliminar copias",
+        report: "{{count}} copias · ocupan unos {{size}}",
     },
 
     categories: {

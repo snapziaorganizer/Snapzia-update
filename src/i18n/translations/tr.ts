@@ -79,6 +79,7 @@ export const tr = {
         keepBadge: "Korunacak",
         dupBadge: "Kopya",
         deleteGroup: "Tekrarları Sil",
+        report: "{{count}} kopya · yaklaşık {{size}} yer kaplıyor",
     },
 
     categories: {

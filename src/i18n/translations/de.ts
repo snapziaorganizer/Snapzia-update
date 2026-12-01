@@ -79,6 +79,7 @@ export const de = {
         keepBadge: "Behalten",
         dupBadge: "Kopie",
         deleteGroup: "Kopien löschen",
+        report: "{{count}} Kopien · belegen etwa {{size}}",
     },
 
     categories: {

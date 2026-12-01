@@ -79,6 +79,7 @@ export const ru = {
         keepBadge: "Оставить",
         dupBadge: "Копия",
         deleteGroup: "Удалить копии",
+        report: "{{count}} копий · занимают около {{size}}",
     },
 
     categories: {

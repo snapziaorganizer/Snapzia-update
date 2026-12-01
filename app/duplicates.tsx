@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useState } from "react";
 import { View, Text, FlatList, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -6,6 +7,7 @@ import { useScreenshots } from "../src/store/screenshots";
 import { useTranslation } from "../src/i18n/useTranslation";
 import AssetImage from "../src/components/ui/AssetImage";
 import { fg, themed } from "../src/theme/theme";
+import { formatSize, sumFileSizes } from "../src/utils/fileSize";
 
 export default function DuplicatesScreen() {
     const router = useRouter();
@@ -13,20 +15,27 @@ export default function DuplicatesScreen() {
     const { duplicateGroups, removeMultiple } = useScreenshots();
     const { t, language } = useTranslation();
 
+    // Her grupta en yeni olan ilk sirada: "Korunacak" rozeti ve silme ayni ogeyi kullanir
+    const groups = useMemo(
+        () => duplicateGroups.map((g) => [...g].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))),
+        [duplicateGroups]
+    );
+    const copyCount = useMemo(() => groups.reduce((n, g) => n + g.length - 1, 0), [groups]);
+
+    // Kopyalarin kapladigi yer (okunabilirse). Uygulamadan silmek galerideki dosyayi silmez.
+    const [copyBytes, setCopyBytes] = useState<number | null>(null);
+    useEffect(() => {
+        let alive = true;
+        sumFileSizes(groups.flatMap((g) => g.slice(1))).then((n) => alive && setCopyBytes(n));
+        return () => { alive = false; };
+    }, [groups]);
+
     const handleDeleteGroup = (groupIndex: number) => {
-        const group = duplicateGroups[groupIndex];
-        const sorted = [...group].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
-        const toDelete = sorted.slice(1).map((s) => s.id);
-        removeMultiple(toDelete);
+        removeMultiple(groups[groupIndex].slice(1).map((s) => s.id));
     };
 
     const handleDeleteAll = () => {
-        const toDelete: string[] = [];
-        for (const group of duplicateGroups) {
-            const sorted = [...group].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
-            sorted.slice(1).forEach((s) => toDelete.push(s.id));
-        }
-        removeMultiple(toDelete);
+        removeMultiple(groups.flatMap((g) => g.slice(1).map((s) => s.id)));
     };
 
     return (
@@ -41,6 +50,11 @@ export default function DuplicatesScreen() {
                     <Text style={styles.headerSub}>
                         {t("duplicates.groupsFound", { count: duplicateGroups.length })}
                     </Text>
+                    {copyBytes !== null && groups.length > 0 && (
+                        <Text style={styles.headerReport}>
+                            {t("duplicates.report", { count: copyCount, size: formatSize(copyBytes) })}
+                        </Text>
+                    )}
                 </View>
                 {duplicateGroups.length > 0 && (
                     <Pressable onPress={handleDeleteAll} style={styles.deleteAllBtn}>
@@ -59,7 +73,7 @@ export default function DuplicatesScreen() {
                 </View>
             ) : (
                 <FlatList
-                    data={duplicateGroups}
+                    data={groups}
                     keyExtractor={(_, i) => String(i)}
                     contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
                     showsVerticalScrollIndicator={false}
@@ -138,6 +152,7 @@ const styles = themed({
     headerTextWrap: { flex: 1 },
     headerTitle: { fontSize: 16, fontWeight: "800", color: "#111" },
     headerSub: { fontSize: 12, color: "#9AA0A6", fontWeight: "600", marginTop: 1 },
+    headerReport: { fontSize: 12, color: "#2F80ED", fontWeight: "700", marginTop: 2 },
     deleteAllBtn: {
         backgroundColor: "#FFF0F0",
         borderRadius: 10,
