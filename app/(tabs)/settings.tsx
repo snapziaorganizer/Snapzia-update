@@ -208,8 +208,6 @@ export default function SettingsScreen() {
         setScanResultDated(res.dated ?? 0);
         if (res.added > 0) successHaptic();
         setScanResultVisible(true);
-        // Tarama tamamlandıktan sonra reklam göster (frekans kurallarına uyarsa)
-        setTimeout(() => { showInterstitialAd(); }, 800);
     };
 
     const handleClearData = () => {
@@ -686,7 +684,11 @@ export default function SettingsScreen() {
                     count={scanResultCount}
                     categories={scanResultCategories}
                     dated={scanResultDated}
-                    onClose={() => setScanResultVisible(false)}
+                    onClose={() => {
+                        setScanResultVisible(false);
+                        // Reklam, özet kapandıktan sonra (frekans kurallarına uyarsa); özetin üstüne gelmez
+                        setTimeout(() => { showInterstitialAd(); }, 600);
+                    }}
                 />
 
                 <HowToUseModal

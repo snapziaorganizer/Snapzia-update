@@ -131,7 +131,8 @@ export default function HomeScreen() {
                 });
             },
         });
-        setTimeout(() => { showQuickAd(); }, 500);
+        // Geri al bildirimi bitince (4.5 sn); reklam onun ustune gelmesin
+        setTimeout(() => { showQuickAd(); }, 5200);
     };
 
     const handleBulkSave = async () => {
@@ -255,7 +256,7 @@ export default function HomeScreen() {
 
         setDeleteConfirmVisible(false);
         setSelectedId(null);
-        setTimeout(() => { showQuickAd(); }, 500);
+        setTimeout(() => { showQuickAd(); }, 5200);
     };
 
     const handleShareFromSheet = async () => {

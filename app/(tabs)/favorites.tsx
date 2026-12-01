@@ -130,7 +130,8 @@ export default function FavoritesScreen() {
                 [...deletedFavorites].reverse().forEach(addFavorite);
             },
         });
-        setTimeout(() => { showQuickAd(); }, 500);
+        // Geri al bildirimi bitince (4.5 sn); reklam onun ustune gelmesin
+        setTimeout(() => { showQuickAd(); }, 5200);
     };
 
     const numColumns = useMemo(() => {
