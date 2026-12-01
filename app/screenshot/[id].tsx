@@ -84,7 +84,7 @@ function QuickButton({
 }
 
 export default function ScreenshotDetail() {
-    const { id, openNote } = useLocalSearchParams();
+    const { id, openNote, fromSecret } = useLocalSearchParams();
     const screenshotId = String(id);
 
     const router = useRouter();
@@ -147,6 +147,14 @@ export default function ScreenshotDetail() {
 
     const item = useMemo(() => findScreenshot(screenshotId), [screenshotId, findScreenshot]);
     const favoriteActive = isFavorite(screenshotId);
+
+    // Gizli klasördeki görüntü, klasörün kilidi açılarak gelinmediyse (bildirim, hatırlatma vb.)
+    // doğrudan açılmaz; PIN/parmak izi ekranı olan klasöre yönlendirilir.
+    const secretFolder = customFolders.find((f) => f.isSecret && f.screenshotIds.includes(screenshotId));
+    const locked = !!secretFolder && fromSecret !== "1";
+    useEffect(() => {
+        if (locked && secretFolder) router.replace(`/folders/${encodeURIComponent(secretFolder.title)}`);
+    }, [locked, secretFolder?.title]);
 
     // Metinde gelecek bir tarih varsa hatirlatici oner
     const detectedDate = useMemo(
@@ -292,6 +300,8 @@ export default function ScreenshotDetail() {
 
         setRenameVisible(false);
     };
+
+    if (locked) return <View style={styles.container} />;
 
     if (!item) {
         return (

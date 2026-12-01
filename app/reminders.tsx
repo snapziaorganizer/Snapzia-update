@@ -98,7 +98,7 @@ export default function RemindersScreen() {
         return (
             <Pressable
                 style={[styles.card, isHistory && styles.cardHistory]}
-                onPress={() => { if (!hidden) router.push(`/screenshot/${reminder.screenshotId}`); }}
+                onPress={() => router.push(`/screenshot/${reminder.screenshotId}`)}
             >
                 {hidden ? (
                     <View style={[styles.thumbnail, { alignItems: "center", justifyContent: "center" }]}>

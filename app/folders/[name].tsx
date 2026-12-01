@@ -333,7 +333,7 @@ export default function FolderDetailScreen() {
                             title={item.title}
                             favoriteActive={favoriteIdSet.has(item.id)}
                             onToggleFavorite={toggleFavorite}
-                            onPress={() => router.push(`/screenshot/${item.id}`)}
+                            onPress={() => router.push(`/screenshot/${item.id}${isSecret ? "?fromSecret=1" : ""}`)}
                         />
                     )}
                     showsVerticalScrollIndicator={false}

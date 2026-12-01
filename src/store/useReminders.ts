@@ -1,6 +1,8 @@
 import * as Notifications from "expo-notifications";
 import * as Device from "expo-device";
 import { Platform } from "react-native";
+import { useFolders } from "./folders";
+import { useTranslation } from "../i18n/useTranslation";
 import { useReminderStore, UNLIMITED, type ReminderItem, FREE_QUOTA } from "./reminderStore";
 
 // ─── İzin talebi ─────────────────────────────────────────────────────────────
@@ -47,6 +49,9 @@ export function useReminders() {
         getRemindersForScreenshot,
     } = useReminderStore();
 
+    const { secretHiddenIds } = useFolders();
+    const { t } = useTranslation();
+
     const isPremium = quota === UNLIMITED;
     const hasQuota = isPremium || quota > 0;
 
@@ -65,7 +70,8 @@ export function useReminders() {
             const notificationId = await Notifications.scheduleNotificationAsync({
                 content: {
                     title: "📸 Snapzia",
-                    body: params.title,
+                    // Gizli klasördeki görüntünün başlığı kilit ekranında görünmesin
+                    body: secretHiddenIds.has(params.screenshotId) ? t("reminders.bannerLabel") : params.title,
                     data: { screenshotId: params.screenshotId },
                     ...(Platform.OS === "android" && { channelId: "reminders" }),
                 },

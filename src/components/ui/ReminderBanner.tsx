@@ -74,7 +74,7 @@ export default function ReminderBanner() {
         >
             <Pressable
                 style={styles.inner}
-                onPress={() => dismiss(hidden ? undefined : `/screenshot/${current.screenshotId}`)}
+                onPress={() => dismiss(`/screenshot/${current.screenshotId}`)}
             >
                 <View style={styles.iconWrap}>
                     <Ionicons name="alarm" size={20} color={fg("#7C3AED")} />
