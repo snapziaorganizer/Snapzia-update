@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, AppState, Pressable, Text, StyleSheet, View } from "react-native";
+import { Animated, AppState, Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useReminderStore } from "../../store/reminderStore";
 import { useTranslation } from "../../i18n/useTranslation";
 import type { ReminderItem } from "../../store/reminderStore";
+import { fg, themed } from "../../theme/theme";
 
 export default function ReminderBanner() {
     const { t } = useTranslation();
@@ -73,7 +74,7 @@ export default function ReminderBanner() {
                 onPress={() => dismiss(`/screenshot/${current.screenshotId}`)}
             >
                 <View style={styles.iconWrap}>
-                    <Ionicons name="alarm" size={20} color="#7C3AED" />
+                    <Ionicons name="alarm" size={20} color={fg("#7C3AED")} />
                 </View>
                 <View style={styles.textWrap}>
                     <Text style={styles.label}>{t("reminders.bannerLabel")}</Text>
@@ -82,14 +83,14 @@ export default function ReminderBanner() {
                     </Text>
                 </View>
                 <Pressable onPress={() => dismiss()} hitSlop={10} style={styles.closeBtn}>
-                    <Ionicons name="close" size={18} color="#6B7280" />
+                    <Ionicons name="close" size={18} color={fg("#6B7280")} />
                 </Pressable>
             </Pressable>
         </Animated.View>
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
     banner: {
         position: "absolute",
         left: 16,

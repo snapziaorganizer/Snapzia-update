@@ -1,10 +1,11 @@
-import { View, Text, StyleSheet, FlatList, Pressable } from "react-native";
+import { View, Text, FlatList, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useScreenshots } from "../src/store/screenshots";
 import { useTranslation } from "../src/i18n/useTranslation";
 import AssetImage from "../src/components/ui/AssetImage";
+import { fg, themed } from "../src/theme/theme";
 
 export default function DuplicatesScreen() {
     const router = useRouter();
@@ -33,7 +34,7 @@ export default function DuplicatesScreen() {
             {/* Header */}
             <View style={styles.header}>
                 <Pressable onPress={() => router.back()} hitSlop={12} style={styles.backBtn}>
-                    <Ionicons name="chevron-back" size={22} color="#111" />
+                    <Ionicons name="chevron-back" size={22} color={fg("#111")} />
                 </Pressable>
                 <View style={styles.headerTextWrap}>
                     <Text style={styles.headerTitle}>{t("duplicates.screenTitle")}</Text>
@@ -51,7 +52,7 @@ export default function DuplicatesScreen() {
             {duplicateGroups.length === 0 ? (
                 <View style={styles.emptyWrap}>
                     <View style={styles.emptyIconWrap}>
-                        <Ionicons name="checkmark-circle-outline" size={36} color="#2F80ED" />
+                        <Ionicons name="checkmark-circle-outline" size={36} color={fg("#2F80ED")} />
                     </View>
                     <Text style={styles.emptyTitle}>{t("duplicates.emptyTitle")}</Text>
                     <Text style={styles.emptyDesc}>{t("duplicates.emptyDesc")}</Text>
@@ -75,7 +76,7 @@ export default function DuplicatesScreen() {
                                     style={styles.groupDeleteBtn}
                                     onPress={() => handleDeleteGroup(groupIndex)}
                                 >
-                                    <Ionicons name="trash-outline" size={15} color="#E53935" />
+                                    <Ionicons name="trash-outline" size={15} color={fg("#E53935")} />
                                     <Text style={styles.groupDeleteText}>{t("duplicates.deleteGroup")}</Text>
                                 </Pressable>
                             </View>
@@ -117,7 +118,7 @@ export default function DuplicatesScreen() {
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
     container: { flex: 1, backgroundColor: "#fff", paddingHorizontal: 16 },
 
     header: {

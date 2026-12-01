@@ -26,6 +26,7 @@ import UndoToast from "../../src/components/ui/UndoToast";
 import type { ScreenshotItem } from "../../src/data/mockScreenshots";
 import { useAdManager } from "../../src/hooks/useAdManager";
 import AssetImage from "../../src/components/ui/AssetImage";
+import { fg, themed } from "../../src/theme/theme";
 
 const SCREEN_HEIGHT = Dimensions.get("window").height;
 
@@ -157,7 +158,7 @@ function PendingBottomSheet({
                     onPress={handleDelete}
                 >
                     <View style={[sheet.actionIcon, sheet.actionIconRed]}>
-                        <Ionicons name="trash-outline" size={18} color="#E53935" />
+                        <Ionicons name="trash-outline" size={18} color={fg("#E53935")} />
                     </View>
                     <Text style={[sheet.actionLabel, sheet.actionLabelRed]}>{t("common.delete")}</Text>
                 </Pressable>
@@ -219,7 +220,7 @@ function ConfirmModal({
                 <Animated.View style={[confirm.card, { transform: [{ scale: scaleAnim }], opacity: opacityAnim }]}>
                     <Pressable onPress={() => { }}>
                         <View style={confirm.iconWrap}>
-                            <Ionicons name="checkmark-done-outline" size={28} color="#2F80ED" />
+                            <Ionicons name="checkmark-done-outline" size={28} color={fg("#2F80ED")} />
                         </View>
                         <Text style={confirm.title}>{t("pending.addAll")}</Text>
                         <Text style={confirm.body}>
@@ -323,7 +324,7 @@ export default function PendingScreen() {
             <SafeAreaView style={styles.safe}>
                 <View style={styles.headerRow}>
                     <Pressable style={styles.backBtn} onPress={() => router.back()}>
-                        <Ionicons name="chevron-back" size={20} color="#111" />
+                        <Ionicons name="chevron-back" size={20} color={fg("#111")} />
                     </Pressable>
                     <View style={styles.headerCenter}>
                         <Text style={styles.headerTitle}>{t("pending.title")}</Text>
@@ -339,7 +340,7 @@ export default function PendingScreen() {
                 {pending.length === 0 ? (
                     <View style={styles.emptyWrap}>
                         <View style={styles.emptyIcon}>
-                            <Ionicons name="images-outline" size={32} color="#9AA0A6" />
+                            <Ionicons name="images-outline" size={32} color={fg("#9AA0A6")} />
                         </View>
                         <Text style={styles.emptyTitle}>{t("pending.empty")}</Text>
                     </View>
@@ -348,7 +349,7 @@ export default function PendingScreen() {
                         <Pressable style={styles.banner} onPress={addAllToMain}>
                             <View style={styles.bannerLeft}>
                                 <View style={styles.bannerIcon}>
-                                    <Ionicons name="checkmark-done-outline" size={19} color="#2F80ED" />
+                                    <Ionicons name="checkmark-done-outline" size={19} color={fg("#2F80ED")} />
                                 </View>
                                 <View>
                                     <Text style={styles.bannerTitle}>{t("pending.addAll")}</Text>
@@ -357,7 +358,7 @@ export default function PendingScreen() {
                                     </Text>
                                 </View>
                             </View>
-                            <Ionicons name="chevron-forward" size={17} color="#2F80ED" />
+                            <Ionicons name="chevron-forward" size={17} color={fg("#2F80ED")} />
                         </Pressable>
 
                         <FlatList
@@ -433,7 +434,7 @@ export default function PendingScreen() {
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
-const sheet = StyleSheet.create({
+const sheet = themed({
     backdrop: {
         flex: 1,
         backgroundColor: "rgba(0,0,0,0.35)",
@@ -526,7 +527,7 @@ const sheet = StyleSheet.create({
     },
 });
 
-const styles = StyleSheet.create({
+const styles = themed({
     safe: { flex: 1, backgroundColor: "#fff" },
     root: { flex: 1 },
 
@@ -661,7 +662,7 @@ const styles = StyleSheet.create({
     },
 });
 
-const confirm = StyleSheet.create({
+const confirm = themed({
     overlay: {
         flex: 1,
         backgroundColor: "rgba(0,0,0,0.45)",
@@ -739,7 +740,7 @@ const confirm = StyleSheet.create({
     },
 });
 
-const preview = StyleSheet.create({
+const preview = themed({
     root: {
         flex: 1,
         backgroundColor: "rgba(0,0,0,0.95)",

@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Pressable, Modal, TextInput, Alert, ScrollView } from "react-native";
+import { View, Text, Pressable, Modal, TextInput, Alert, ScrollView } from "react-native";
 import * as Sharing from "expo-sharing";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -26,6 +26,7 @@ import { usePurchases } from "../../src/hooks/usePurchases";
 import AssetImage from "../../src/components/ui/AssetImage";
 import { detectUpcomingDate } from "../../src/utils/detectDate";
 import { resolveFileUri } from "../../src/utils/assetUri";
+import { bg, fg, themed } from "../../src/theme/theme";
 // ─────────────────────────────────────────────────────────────────────────────
 
 function ActionRow({
@@ -45,14 +46,14 @@ function ActionRow({
         <Pressable style={[styles.actionRow, danger && styles.actionRowDanger]} onPress={onPress}>
             <View style={styles.actionLeft}>
                 <View style={[styles.actionIconWrap, danger && styles.actionIconWrapDanger]}>
-                    <Ionicons name={icon} size={18} color={danger ? "#B42318" : "#111"} />
+                    <Ionicons name={icon} size={18} color={danger ? fg("#B42318") : fg("#111")} />
                 </View>
                 <Text style={[styles.actionLabel, danger && styles.actionLabelDanger]}>{label}</Text>
             </View>
 
             <View style={styles.actionRight}>
                 {!!rightText?.length && <Text style={styles.actionRightText}>{rightText}</Text>}
-                <Ionicons name="chevron-forward" size={18} color={danger ? "#B42318" : "#9AA0A6"} />
+                <Ionicons name="chevron-forward" size={18} color={danger ? fg("#B42318") : fg("#9AA0A6")} />
             </View>
         </Pressable>
     );
@@ -295,7 +296,7 @@ export default function ScreenshotDetail() {
             <View style={[styles.container, { paddingTop: Math.max(44, insets.top + 8) }]}>
                 <View style={styles.topBar}>
                     <Pressable onPress={() => router.back()} style={styles.iconBtn} hitSlop={10}>
-                        <Ionicons name="chevron-back" size={22} color="#111" />
+                        <Ionicons name="chevron-back" size={22} color={fg("#111")} />
                     </Pressable>
 
                     <Text style={styles.topTitle}>{t("screenshotDetail.title")}</Text>
@@ -312,7 +313,7 @@ export default function ScreenshotDetail() {
         <View style={styles.container}>
             <View style={[styles.topBar, { marginTop: Math.max(44, insets.top + 8) }]}>
                 <Pressable onPress={() => router.back()} style={styles.iconBtn} hitSlop={10}>
-                    <Ionicons name="chevron-back" size={22} color="#111" />
+                    <Ionicons name="chevron-back" size={22} color={fg("#111")} />
                 </Pressable>
 
                 <Text style={styles.topTitle}>{t("screenshotDetail.title")}</Text>
@@ -342,17 +343,17 @@ export default function ScreenshotDetail() {
                     <View style={styles.categoryLeft}>
                         <Text style={styles.categoryLabel}>{t("screenshotDetail.category")}</Text>
                         <View style={styles.categoryChip}>
-                            <Ionicons name="pricetag-outline" size={14} color="#2F80ED" />
+                            <Ionicons name="pricetag-outline" size={14} color={fg("#2F80ED")} />
                             <Text style={styles.categoryChipText}>{t(`categories.${item.categoryKey}`)}</Text>
                         </View>
                     </View>
-                    <Ionicons name="chevron-forward" size={18} color="#9AA0A6" />
+                    <Ionicons name="chevron-forward" size={18} color={fg("#9AA0A6")} />
                 </Pressable>
 
                 {!!item.note?.length && (
                     <View style={styles.noteBox}>
                         <View style={styles.noteIcon}>
-                            <Ionicons name="document-text-outline" size={16} color="#2F80ED" />
+                            <Ionicons name="document-text-outline" size={16} color={fg("#2F80ED")} />
                         </View>
                         <Text style={styles.noteText}>{item.note}</Text>
                     </View>
@@ -366,7 +367,7 @@ export default function ScreenshotDetail() {
                             setReminderSheetVisible(true);
                         }}
                     >
-                        <Ionicons name="sparkles-outline" size={18} color="#7C3AED" />
+                        <Ionicons name="sparkles-outline" size={18} color={fg("#7C3AED")} />
                         <Text style={styles.suggestText}>
                             {t("reminders.suggestDate", {
                                 date: detectedDate.toLocaleString(language, {
@@ -378,14 +379,14 @@ export default function ScreenshotDetail() {
                                 }),
                             })}
                         </Text>
-                        <Ionicons name="chevron-forward" size={18} color="#7C3AED" />
+                        <Ionicons name="chevron-forward" size={18} color={fg("#7C3AED")} />
                     </Pressable>
                 )}
 
                 {/* ── YENİ: Aktif reminder badge ───────────────────────────── */}
                 {hasActiveReminder && (
                     <View style={styles.reminderBadge}>
-                        <Ionicons name="alarm" size={14} color="#7C3AED" />
+                        <Ionicons name="alarm" size={14} color={fg("#7C3AED")} />
                         <Text style={styles.reminderBadgeText}>
                             {t("reminders.activeReminder", { count: screenshotReminders.length })}
                         </Text>
@@ -498,11 +499,11 @@ export default function ScreenshotDetail() {
                 <View style={styles.modalOverlay}>
                     <View style={styles.modalCard}>
                         <View style={{ alignItems: "center", marginBottom: 12 }}>
-                            <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: "#EEF4FF", alignItems: "center", justifyContent: "center", marginBottom: 8 }}>
-                                <Ionicons name="ticket-outline" size={26} color="#2F80ED" />
+                            <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: bg("#EEF4FF"), alignItems: "center", justifyContent: "center", marginBottom: 8 }}>
+                                <Ionicons name="ticket-outline" size={26} color={fg("#2F80ED")} />
                             </View>
                             <Text style={[styles.modalTitle, { textAlign: "center" }]}>{t("reminders.noQuotaTitle")}</Text>
-                            <Text style={{ color: "#6B7280", fontSize: 13, textAlign: "center", marginTop: 4 }}>
+                            <Text style={{ color: fg("#6B7280"), fontSize: 13, textAlign: "center", marginTop: 4 }}>
                                 {t("reminders.noQuotaBody")}
                             </Text>
                         </View>
@@ -534,7 +535,7 @@ export default function ScreenshotDetail() {
 
                         {/* Premium al → sınırsız */}
                         <Pressable
-                            style={[styles.modalBtn, { backgroundColor: "#7C3AED", flexDirection: "row", gap: 8, marginBottom: 10 }, purchaseLoading && { opacity: 0.6 }]}
+                            style={[styles.modalBtn, { backgroundColor: bg("#7C3AED"), flexDirection: "row", gap: 8, marginBottom: 10 }, purchaseLoading && { opacity: 0.6 }]}
                             disabled={rewardedLoading || purchaseLoading}
                             onPress={async () => {
                                 const result = await purchase();
@@ -643,7 +644,7 @@ export default function ScreenshotDetail() {
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
     container: { flex: 1, backgroundColor: "#fff", paddingHorizontal: 16 },
 
     topBar: {
@@ -829,8 +830,8 @@ const styles = StyleSheet.create({
         padding: 20,
     },
     modalCard: { width: "100%", backgroundColor: "#fff", borderRadius: 14, padding: 16 },
-    modalTitle: { fontSize: 16, fontWeight: "900", marginBottom: 10 },
-    modalInput: {
+    modalTitle: { color: "#111", fontSize: 16, fontWeight: "900", marginBottom: 10 },
+    modalInput: { color: "#111",
         height: 46,
         borderWidth: 1,
         borderColor: "#E5E7EB",
@@ -883,11 +884,11 @@ function StatusModal({
             <Pressable style={del.overlay} onPress={onClose}>
                 <Animated.View style={[del.card, { transform: [{ scale: scaleAnim }], opacity: opacityAnim }]}>
                     <Pressable style={{ width: "100%" }} onPress={() => {}}>
-                        <View style={[del.iconWrap, { backgroundColor: ok ? "#F5F0FF" : "#FFF0F0" }]}>
+                        <View style={[del.iconWrap, { backgroundColor: ok ? bg("#F5F0FF") : bg("#FFF0F0") }]}>
                             <Ionicons
                                 name={ok ? "checkmark-circle-outline" : "alert-circle-outline"}
                                 size={28}
-                                color={ok ? "#7C3AED" : "#E53935"}
+                                color={ok ? fg("#7C3AED") : fg("#E53935")}
                             />
                         </View>
                         <Text style={del.title}>{status.title}</Text>
@@ -955,7 +956,7 @@ function DeleteConfirmModal({
                 <Animated.View style={[del.card, { transform: [{ scale: scaleAnim }], opacity: opacityAnim }]}>
                     <Pressable onPress={() => {}}>
                         <View style={del.iconWrap}>
-                            <Ionicons name="trash-outline" size={26} color="#E53935" />
+                            <Ionicons name="trash-outline" size={26} color={fg("#E53935")} />
                         </View>
                         <Text style={del.title}>{t("common.confirmDelete")}</Text>
                         <Text style={del.body} numberOfLines={2}>
@@ -982,7 +983,7 @@ function DeleteConfirmModal({
     );
 }
 
-const del = StyleSheet.create({
+const del = themed({
     overlay: {
         flex: 1,
         backgroundColor: "rgba(0,0,0,0.45)",

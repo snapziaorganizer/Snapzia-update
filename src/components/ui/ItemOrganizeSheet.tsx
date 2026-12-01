@@ -4,13 +4,13 @@ import {
     View,
     Text,
     Pressable,
-    StyleSheet,
     TextInput,
     ScrollView,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "../../i18n/useTranslation";
+import { fg, themed } from "../../theme/theme";
 
 export type CategoryKey = "shopping" | "messages" | "ideas" | "documents" | "media" | "other";
 
@@ -84,12 +84,12 @@ export default function ItemOrganizeSheet({
                     <View style={styles.headerRow}>
                         <Text style={styles.title}>{t("actions.organize")}</Text>
                         <Pressable onPress={onClose} hitSlop={10}>
-                            <Ionicons name="close" size={22} color="#111" />
+                            <Ionicons name="close" size={22} color={fg("#111")} />
                         </Pressable>
                     </View>
 
                     <View style={styles.searchWrap}>
-                        <Ionicons name="search" size={18} color="#6B7280" />
+                        <Ionicons name="search" size={18} color={fg("#6B7280")} />
                         <TextInput
                             value={q}
                             onChangeText={setQ}
@@ -99,7 +99,7 @@ export default function ItemOrganizeSheet({
                         />
                         {!!q.length && (
                             <Pressable onPress={() => setQ("")} hitSlop={10}>
-                                <Ionicons name="close-circle" size={18} color="#9AA0A6" />
+                                <Ionicons name="close-circle" size={18} color={fg("#9AA0A6")} />
                             </Pressable>
                         )}
                     </View>
@@ -126,7 +126,7 @@ export default function ItemOrganizeSheet({
                                     <Ionicons
                                         name="remove-circle-outline"
                                         size={20}
-                                        color={canRemoveCategory ? "#B42318" : "#9AA0A6"}
+                                        color={canRemoveCategory ? fg("#B42318") : fg("#9AA0A6")}
                                     />
                                     <View style={{ flex: 1 }}>
                                         <Text style={[styles.rowText, styles.removeText]}>
@@ -145,7 +145,7 @@ export default function ItemOrganizeSheet({
                                 <Ionicons
                                     name="chevron-forward"
                                     size={18}
-                                    color={canRemoveCategory ? "#B42318" : "#9AA0A6"}
+                                    color={canRemoveCategory ? fg("#B42318") : fg("#9AA0A6")}
                                 />
                             </Pressable>
                         )}
@@ -162,7 +162,7 @@ export default function ItemOrganizeSheet({
                                         <Ionicons
                                             name={selected ? "radio-button-on" : "radio-button-off"}
                                             size={20}
-                                            color={selected ? "#2F80ED" : "#9AA0A6"}
+                                            color={selected ? fg("#2F80ED") : fg("#9AA0A6")}
                                         />
                                         <Text style={styles.rowText}>
                                             {t(`categories.${key}` as any)}
@@ -207,7 +207,7 @@ export default function ItemOrganizeSheet({
                                                     <Ionicons
                                                         name="lock-closed"
                                                         size={14}
-                                                        color={checked ? "#2F80ED" : "#88909A"}
+                                                        color={checked ? fg("#2F80ED") : fg("#88909A")}
                                                         style={{ marginRight: 6 }}
                                                     />
                                                 )}
@@ -224,7 +224,7 @@ export default function ItemOrganizeSheet({
                                             <Ionicons
                                                 name={checked ? "checkmark-circle" : "ellipse-outline"}
                                                 size={22}
-                                                color={checked ? "#2F80ED" : "#9AA0A6"}
+                                                color={checked ? fg("#2F80ED") : fg("#9AA0A6")}
                                             />
                                         </Pressable>
                                     );
@@ -250,7 +250,7 @@ export default function ItemOrganizeSheet({
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
     overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)", justifyContent: "flex-end" },
     sheet: {
         backgroundColor: "#fff",

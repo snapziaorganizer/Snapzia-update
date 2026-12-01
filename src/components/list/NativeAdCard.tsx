@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, Image, StyleSheet } from "react-native";
+import { View, Text, Image } from "react-native";
 import {
     NativeAdView,
     NativeAsset,
@@ -7,6 +7,7 @@ import {
     NativeMediaView,
 } from "react-native-google-mobile-ads";
 import { useNativeAd } from "../../hooks/useAdManager";
+import { themed } from "../../theme/theme";
 
 export default function NativeAdCard({ slot }: { slot?: string }) {
     const { nativeAd } = useNativeAd(slot);
@@ -63,7 +64,7 @@ export default function NativeAdCard({ slot }: { slot?: string }) {
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
     container: {
         backgroundColor: "#F5F7FB",
         borderRadius: 14,

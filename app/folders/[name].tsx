@@ -14,6 +14,7 @@ import { useFavorites } from "../../src/store/favorites";
 import { useTranslation } from "../../src/i18n/useTranslation";
 import type { CategoryKey, ScreenshotItem } from "../../src/data/mockScreenshots";
 import AssetImage from "../../src/components/ui/AssetImage";
+import { fg, themed } from "../../src/theme/theme";
 
 function isCategoryKey(value: string): value is CategoryKey {
     return (
@@ -189,10 +190,10 @@ export default function FolderDetailScreen() {
             <View style={[styles.container, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12 }]}>
                 <View style={styles.headerRow}>
                     <Pressable onPress={() => router.back()}>
-                        <Ionicons name="arrow-back" size={24} color="#000" />
+                        <Ionicons name="arrow-back" size={24} color={fg("#000")} />
                     </Pressable>
                     <View style={styles.headerTitleRow}>
-                        <Ionicons name="lock-closed" size={16} color="#7C3AED" style={{ marginRight: 6 }} />
+                        <Ionicons name="lock-closed" size={16} color={fg("#7C3AED")} style={{ marginRight: 6 }} />
                         <Text style={styles.headerTitle}>{headerTitle}</Text>
                     </View>
                     <View style={{ width: 24 }} />
@@ -200,7 +201,7 @@ export default function FolderDetailScreen() {
 
                 <View style={styles.lockCenterWrap}>
                     <View style={styles.lockIconWrap}>
-                        <Ionicons name="lock-closed" size={36} color="#7C3AED" />
+                        <Ionicons name="lock-closed" size={36} color={fg("#7C3AED")} />
                     </View>
                     <Text style={styles.lockTitle}>{customFolder?.title ?? t("folders.secretFolder")}</Text>
                     <Text style={styles.lockSubtitle}>{t("folders.enterPin")}</Text>
@@ -252,11 +253,11 @@ export default function FolderDetailScreen() {
             {/* Header */}
             <View style={styles.headerRow}>
                 <Pressable onPress={() => router.back()}>
-                    <Ionicons name="arrow-back" size={24} color="#000" />
+                    <Ionicons name="arrow-back" size={24} color={fg("#000")} />
                 </Pressable>
                 <View style={styles.headerTitleRow}>
                     {isSecret && (
-                        <Ionicons name="lock-closed" size={16} color="#7C3AED" style={{ marginRight: 6 }} />
+                        <Ionicons name="lock-closed" size={16} color={fg("#7C3AED")} style={{ marginRight: 6 }} />
                     )}
                     <Text style={styles.headerTitle}>{headerTitle}</Text>
                 </View>
@@ -314,13 +315,13 @@ export default function FolderDetailScreen() {
                             {isSecret ? t("folders.addToSecretFolder") : t("folders.addToFolder")}
                         </Text>
                         <Pressable onPress={() => setAddModalVisible(false)} hitSlop={10}>
-                            <Ionicons name="close" size={24} color="#111" />
+                            <Ionicons name="close" size={24} color={fg("#111")} />
                         </Pressable>
                     </View>
 
                     {isSecret && (
                         <View style={styles.secretBanner}>
-                            <Ionicons name="eye-off-outline" size={14} color="#7C3AED" />
+                            <Ionicons name="eye-off-outline" size={14} color={fg("#7C3AED")} />
                             <Text style={styles.secretBannerText}>
                                 {t("folders.secretHideHint")}
                             </Text>
@@ -329,7 +330,7 @@ export default function FolderDetailScreen() {
 
                     {screenshots.length === 0 ? (
                         <View style={styles.addModalEmpty}>
-                            <Ionicons name="images-outline" size={40} color="#C8D0E0" />
+                            <Ionicons name="images-outline" size={40} color={fg("#C8D0E0")} />
                             <Text style={styles.addModalEmptyText}>{t("home.emptyTitle")}</Text>
                         </View>
                     ) : (
@@ -353,7 +354,7 @@ export default function FolderDetailScreen() {
                                         />
                                         {inFolder && (
                                             <View style={styles.addModalCheckOverlay}>
-                                                <Ionicons name="checkmark-circle" size={26} color="#7C3AED" />
+                                                <Ionicons name="checkmark-circle" size={26} color={fg("#7C3AED")} />
                                             </View>
                                         )}
                                     </TouchableOpacity>
@@ -384,7 +385,7 @@ export default function FolderDetailScreen() {
                 <View style={styles.overlay}>
                     <View style={styles.pinBox}>
                         <View style={styles.pinIconWrap}>
-                            <Ionicons name="lock-closed" size={32} color="#7C3AED" />
+                            <Ionicons name="lock-closed" size={32} color={fg("#7C3AED")} />
                         </View>
                         <Text style={styles.pinTitle}>{customFolder?.title ?? t("folders.secretFolder")}</Text>
                         <Text style={styles.pinSubtitle}>{t("folders.addPinSubtitle")}</Text>
@@ -441,7 +442,7 @@ export default function FolderDetailScreen() {
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
     container: { flex: 1, backgroundColor: "#fff", padding: 16 },
 
     headerRow: {
@@ -451,7 +452,7 @@ const styles = StyleSheet.create({
         marginBottom: 12,
     },
     headerTitleRow: { flexDirection: "row", alignItems: "center" },
-    headerTitle: { fontSize: 18, fontWeight: "600" },
+    headerTitle: { color: "#111", fontSize: 18, fontWeight: "600" },
 
     // Kilit ekranı
     lockCenterWrap: {

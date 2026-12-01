@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "../../i18n/useTranslation";
+import { bg, border, fg, themed } from "../../theme/theme";
 
 type Tone = "auto" | "custom";
 
@@ -18,17 +19,17 @@ function getStyles(tone: Tone, isSecret?: boolean) {
     if (isSecret) {
         // Gizli klasör rengi ve ikonları
         return {
-            bg: "#F2F2F6",         // Açık gri arka plan
-            border: "#BABFC6",     // Gri çerçeve
-            icon: "#374151",       // Koyu ikon
-            title: "#374151",      // Koyu başlık
+            bg: bg("#F2F2F6"),         // Açık gri arka plan
+            border: border("#BABFC6"),     // Gri çerçeve
+            icon: fg("#374151"),       // Koyu ikon
+            title: fg("#374151"),      // Koyu başlık
             count: "#88909A"       // Gri count
         };
     }
     if (tone === "custom") {
-        return { bg: "#F5F3FF", border: "#E9D5FF", icon: "#7C3AED", title: "#111", count: "#6B7280" };
+        return { bg: bg("#F5F3FF"), border: border("#E9D5FF"), icon: fg("#7C3AED"), title: fg("#111"), count: "#6B7280" };
     }
-    return { bg: "#EEF4FF", border: "#D6E4FF", icon: "#2F80ED", title: "#111", count: "#6B7280" };
+    return { bg: bg("#EEF4FF"), border: border("#D6E4FF"), icon: fg("#2F80ED"), title: fg("#111"), count: "#6B7280" };
 }
 
 export default function FolderCard({
@@ -71,7 +72,7 @@ export default function FolderCard({
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
     card: {
         flex: 1,
         height: 112,

@@ -163,6 +163,10 @@ export const en = {
     },
 
     settings: {
+        theme: "Theme",
+        themeSystem: "System",
+        themeLight: "Light",
+        themeDark: "Dark",
         limitedAccessMore: "Select more photos",
         limitedAccessHint: "Limited access: only the photos you selected are scanned",
         title: "Settings",

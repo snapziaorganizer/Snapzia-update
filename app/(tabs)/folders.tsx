@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Pressable, FlatList, Modal, TextInput, Animated } from "react-native";
+import { View, Text, Pressable, FlatList, Modal, TextInput, Animated } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo, useState, useRef, useEffect } from "react";
 import { useRouter } from "expo-router";
@@ -11,6 +11,7 @@ import { useAdManager } from "../../src/hooks/useAdManager";
 import type { CategoryKey } from "../../src/data/mockScreenshots";
 import EdgeSwipeTabs from "../../src/components/ui/EdgeSwipeTabs";
 import FolderCard from "../../src/components/list/FolderCard";
+import { bg, fg, themed } from "../../src/theme/theme";
 
 type Folder = {
     id: string;
@@ -92,7 +93,7 @@ function PinModal({
                 <Animated.View style={[pinStyles.card, { transform: [{ scale: scaleAnim }], opacity: opacityAnim }]}>
                     <Pressable onPress={() => { }}>
                         <View style={pinStyles.lockWrap}>
-                            <Ionicons name="lock-closed" size={26} color="#7C3AED" />
+                            <Ionicons name="lock-closed" size={26} color={fg("#7C3AED")} />
                         </View>
                         <Text style={pinStyles.title}>{title}</Text>
                         <Text style={pinStyles.subtitle}>{subtitle}</Text>
@@ -126,7 +127,7 @@ function PinModal({
                                     disabled={key === ""}
                                 >
                                     {key === "del" ? (
-                                        <Ionicons name="backspace-outline" size={20} color="#374151" />
+                                        <Ionicons name="backspace-outline" size={20} color={fg("#374151")} />
                                     ) : (
                                         <Text style={pinStyles.numKeyText}>{key}</Text>
                                     )}
@@ -182,25 +183,25 @@ function FolderTypePicker({
                         <Text style={[pinStyles.subtitle, { marginBottom: 20 }]}>{t("folders.chooseFolderType")}</Text>
 
                         <Pressable style={typeStyles.option} onPress={onPickNormal}>
-                            <View style={[typeStyles.iconWrap, { backgroundColor: "#EEF4FF" }]}>
-                                <Ionicons name="folder-outline" size={22} color="#2F80ED" />
+                            <View style={[typeStyles.iconWrap, { backgroundColor: bg("#EEF4FF") }]}>
+                                <Ionicons name="folder-outline" size={22} color={fg("#2F80ED")} />
                             </View>
                             <View style={{ flex: 1 }}>
                                 <Text style={typeStyles.optionTitle}>{t("folders.normalFolder")}</Text>
                                 <Text style={typeStyles.optionSub}>{t("folders.normalFolderDesc")}</Text>
                             </View>
-                            <Ionicons name="chevron-forward" size={18} color="#9AA0A6" />
+                            <Ionicons name="chevron-forward" size={18} color={fg("#9AA0A6")} />
                         </Pressable>
 
                         <Pressable style={[typeStyles.option, typeStyles.optionSecret]} onPress={onPickSecret}>
-                            <View style={[typeStyles.iconWrap, { backgroundColor: "#F5F3FF" }]}>
-                                <Ionicons name="lock-closed-outline" size={22} color="#7C3AED" />
+                            <View style={[typeStyles.iconWrap, { backgroundColor: bg("#F5F3FF") }]}>
+                                <Ionicons name="lock-closed-outline" size={22} color={fg("#7C3AED")} />
                             </View>
                             <View style={{ flex: 1 }}>
-                                <Text style={[typeStyles.optionTitle, { color: "#7C3AED" }]}>{t("folders.secretFolder")}</Text>
+                                <Text style={[typeStyles.optionTitle, { color: fg("#7C3AED") }]}>{t("folders.secretFolder")}</Text>
                                 <Text style={typeStyles.optionSub}>{t("folders.secretFolderDesc")}</Text>
                             </View>
-                            <Ionicons name="chevron-forward" size={18} color="#7C3AED" />
+                            <Ionicons name="chevron-forward" size={18} color={fg("#7C3AED")} />
                         </Pressable>
 
                         <Pressable style={pinStyles.cancelBtn} onPress={onClose}>
@@ -365,7 +366,7 @@ export default function FoldersScreen() {
                     <View style={styles.headerLeft}>
                         <View style={styles.headerBadgeRow}>
                             <View style={styles.headerIconWrap}>
-                                <Ionicons name="folder" size={12} color="#7C3AED" />
+                                <Ionicons name="folder" size={12} color={fg("#7C3AED")} />
                             </View>
                             <Text style={styles.headerBadgeText}>SnapZia</Text>
                         </View>
@@ -383,23 +384,23 @@ export default function FoldersScreen() {
                 {/* Legend */}
                 <View style={styles.legendRow}>
                     <View style={styles.legendItem}>
-                        <View style={[styles.legendDot, { backgroundColor: "#2F80ED" }]} />
+                        <View style={[styles.legendDot, { backgroundColor: bg("#2F80ED") }]} />
                         <Text style={styles.legendText}>{t("folders.legendAuto")}</Text>
                     </View>
                     <View style={styles.legendItem}>
-                        <View style={[styles.legendDot, { backgroundColor: "#7C3AED" }]} />
+                        <View style={[styles.legendDot, { backgroundColor: bg("#7C3AED") }]} />
                         <Text style={styles.legendText}>{t("folders.legendCustom")}</Text>
                     </View>
                     <View style={styles.legendItem}>
-                        <View style={[styles.legendDot, { backgroundColor: "#374151" }]} />
-                        <Ionicons name="lock-closed" size={10} color="#374151" />
+                        <View style={[styles.legendDot, { backgroundColor: bg("#374151") }]} />
+                        <Ionicons name="lock-closed" size={10} color={fg("#374151")} />
                         <Text style={styles.legendText}>{t("folders.legendSecret")}</Text>
                     </View>
                 </View>
 
                 {/* Search */}
                 <View style={styles.searchWrap}>
-                    <Ionicons name="search" size={18} color="#6B7280" />
+                    <Ionicons name="search" size={18} color={fg("#6B7280")} />
                     <TextInput
                         value={q}
                         onChangeText={setQ}
@@ -411,7 +412,7 @@ export default function FoldersScreen() {
                     />
                     {!!q.length && (
                         <Pressable onPress={() => setQ("")} hitSlop={10}>
-                            <Ionicons name="close-circle" size={18} color="#9AA0A6" />
+                            <Ionicons name="close-circle" size={18} color={fg("#9AA0A6")} />
                         </Pressable>
                     )}
                 </View>
@@ -479,7 +480,7 @@ export default function FoldersScreen() {
                             <View style={styles.modalHeader}>
                                 <Text style={styles.modalTitle}>{t("folders.newFolderTitle")}</Text>
                                 <Pressable onPress={() => setModalVisible(false)} hitSlop={10}>
-                                    <Ionicons name="close" size={20} color="#111" />
+                                    <Ionicons name="close" size={20} color={fg("#111")} />
                                 </Pressable>
                             </View>
                             <TextInput
@@ -508,11 +509,11 @@ export default function FoldersScreen() {
                         <View style={styles.modalCard}>
                             <View style={styles.modalHeader}>
                                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                                    <Ionicons name="lock-closed-outline" size={18} color="#7C3AED" />
-                                    <Text style={[styles.modalTitle, { color: "#7C3AED" }]}>{t("folders.secretFolder")}</Text>
+                                    <Ionicons name="lock-closed-outline" size={18} color={fg("#7C3AED")} />
+                                    <Text style={[styles.modalTitle, { color: fg("#7C3AED") }]}>{t("folders.secretFolder")}</Text>
                                 </View>
                                 <Pressable onPress={() => setSecretNameModalVisible(false)} hitSlop={10}>
-                                    <Ionicons name="close" size={20} color="#111" />
+                                    <Ionicons name="close" size={20} color={fg("#111")} />
                                 </Pressable>
                             </View>
                             <TextInput
@@ -527,7 +528,7 @@ export default function FoldersScreen() {
                                 <Pressable style={[styles.modalBtn, styles.cancel]} onPress={() => setSecretNameModalVisible(false)}>
                                     <Text style={styles.modalBtnText}>{t("common.cancel")}</Text>
                                 </Pressable>
-                                <Pressable style={[styles.modalBtn, { backgroundColor: "#7C3AED" }]} onPress={handleSecretNameConfirm}>
+                                <Pressable style={[styles.modalBtn, { backgroundColor: bg("#7C3AED") }]} onPress={handleSecretNameConfirm}>
                                     <Text style={[styles.modalBtnText, { color: "#fff" }]}>{t("common.next") ?? "Next"}</Text>
                                 </Pressable>
                             </View>
@@ -550,7 +551,7 @@ export default function FoldersScreen() {
                 <Modal visible={deleteModalVisible} transparent animationType="fade" presentationStyle="overFullScreen" statusBarTranslucent onRequestClose={() => setDeleteModalVisible(false)}>
                     <View style={styles.modalOverlay}>
                         <View style={styles.deleteCard}>
-                            <Ionicons name="trash-outline" size={28} color="#E74C3C" />
+                            <Ionicons name="trash-outline" size={28} color={fg("#E74C3C")} />
                             <Text style={styles.deleteTitle}>{t("folders.deleteFolderTitle")}</Text>
                             <Text style={styles.deleteDesc}>{t("folders.deleteFolderConfirm", { title: selectedFolder?.title ?? "" })}</Text>
                             <View style={styles.deleteActions}>
@@ -569,7 +570,7 @@ export default function FoldersScreen() {
     );
 }
 
-const pinStyles = StyleSheet.create({
+const pinStyles = themed({
     overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center", paddingHorizontal: 32 },
     card: { width: "100%", backgroundColor: "#fff", borderRadius: 22, padding: 24, alignItems: "center", shadowColor: "#000", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.12, shadowRadius: 24, elevation: 12 },
     lockWrap: { width: 58, height: 58, borderRadius: 18, backgroundColor: "#F5F3FF", alignItems: "center", justifyContent: "center", marginBottom: 16, alignSelf: "center" },
@@ -588,7 +589,7 @@ const pinStyles = StyleSheet.create({
     cancelText: { fontSize: 14, fontWeight: "700", color: "#374151" },
 });
 
-const typeStyles = StyleSheet.create({
+const typeStyles = themed({
     option: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#F7F8FA", borderRadius: 14, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: "#E5E7EB" },
     optionSecret: { backgroundColor: "#F5F3FF", borderColor: "#DDD6FE" },
     iconWrap: { width: 42, height: 42, borderRadius: 12, alignItems: "center", justifyContent: "center" },
@@ -596,7 +597,7 @@ const typeStyles = StyleSheet.create({
     optionSub: { fontSize: 12, color: "#6B7280", fontWeight: "500" },
 });
 
-const styles = StyleSheet.create({
+const styles = themed({
     container: { flex: 1, backgroundColor: "#fff", paddingHorizontal: 16 },
     headerRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 10 },
     headerLeft: { gap: 3 },
@@ -619,8 +620,8 @@ const styles = StyleSheet.create({
     modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "center", padding: 20 },
     modalCard: { width: "100%", backgroundColor: "#fff", borderRadius: 16, padding: 16 },
     modalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10 },
-    modalTitle: { fontSize: 16, fontWeight: "800" },
-    modalInput: { height: 46, borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 12, paddingHorizontal: 12, marginBottom: 12, backgroundColor: "#fff" },
+    modalTitle: { color: "#111", fontSize: 16, fontWeight: "800" },
+    modalInput: { color: "#111", height: 46, borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 12, paddingHorizontal: 12, marginBottom: 12, backgroundColor: "#fff" },
     modalActions: { flexDirection: "row", gap: 10 },
     modalBtn: { flex: 1, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center" },
     cancel: { backgroundColor: "#EDEFF2" },
@@ -628,7 +629,7 @@ const styles = StyleSheet.create({
     danger: { backgroundColor: "#E74C3C" },
     modalBtnText: { color: "#111", fontWeight: "700" },
     deleteCard: { width: "100%", backgroundColor: "#fff", borderRadius: 16, padding: 18, alignItems: "center" },
-    deleteTitle: { fontSize: 16, fontWeight: "800", marginTop: 6 },
+    deleteTitle: { color: "#111", fontSize: 16, fontWeight: "800", marginTop: 6 },
     deleteDesc: { textAlign: "center", color: "#555", marginTop: 8, marginBottom: 14 },
     deleteActions: { flexDirection: "row", gap: 10, width: "100%" },
 });

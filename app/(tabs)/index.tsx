@@ -1,4 +1,4 @@
-import { View, TextInput, StyleSheet, FlatList, Text, Pressable, Share, Alert, Modal, Animated, BackHandler, Platform } from "react-native";
+import { View, TextInput, FlatList, Text, Pressable, Share, Alert, Modal, Animated, BackHandler, Platform } from "react-native";
 import React, { useMemo, useState, useEffect, useRef } from "react";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -23,6 +23,7 @@ import { useAdManager } from "../../src/hooks/useAdManager";
 import { useReminders } from "../../src/store/useReminders";
 import { onFavoriteAdded } from "../../src/hooks/useInAppReview";
 import { resolveFileUri } from "../../src/utils/assetUri";
+import { fg, themed } from "../../src/theme/theme";
 
 const HOME_CATEGORY_KEYS: CategoryKey[] = ["shopping", "messages", "ideas", "documents", "other"];
 
@@ -349,7 +350,7 @@ export default function HomeScreen() {
                     {/* ── Header ── */}
                     <View style={styles.header}>
                         <View style={styles.headerIconWrap}>
-                            <Ionicons name="layers-outline" size={20} color="#2F80ED" />
+                            <Ionicons name="layers-outline" size={20} color={fg("#2F80ED")} />
                         </View>
                         <View style={styles.headerTextWrap}>
                             <Text style={styles.headerBrand}><Text style={styles.headerBrandShot}>Snap</Text>Zia</Text>
@@ -365,7 +366,7 @@ export default function HomeScreen() {
                                 style={styles.reminderHeaderBtn}
                                 onPress={() => router.push("/reminders")}
                             >
-                                <Ionicons name="alarm-outline" size={20} color="#111" />
+                                <Ionicons name="alarm-outline" size={20} color={fg("#111")} />
                                 {activeReminderCount > 0 && (
                                     <View style={styles.reminderHeaderBadge}>
                                         <Text style={styles.reminderHeaderBadgeText}>
@@ -419,7 +420,7 @@ export default function HomeScreen() {
                             placeholderTextColor="#8C8C8C"
                         />
                         <View style={styles.searchIconWrap}>
-                            <Ionicons name="search" size={18} color="#2F80ED" />
+                            <Ionicons name="search" size={18} color={fg("#2F80ED")} />
                         </View>
                     </View>
 
@@ -443,7 +444,7 @@ export default function HomeScreen() {
                 {filtered.length === 0 ? (
                     screenshots.length === 0 ? (
                         <View style={styles.emptyWrap}>
-                            <Ionicons name="images-outline" size={48} color="#C8D0E0" />
+                            <Ionicons name="images-outline" size={48} color={fg("#C8D0E0")} />
                             <Text style={styles.emptyTitle}>{t("home.emptyTitle")}</Text>
                             <Text style={styles.emptyPermInfo}>
                                 {Platform.OS === "ios" ? t("home.permissionGuideIos") : t("home.permissionGuide")}
@@ -521,19 +522,19 @@ export default function HomeScreen() {
                             <View style={styles.bulkBtnRow}>
                                 <Pressable style={styles.bulkBtn} onPress={handleBulkFavorite}>
                                     <View style={styles.bulkBtnIcon}>
-                                        <Ionicons name="heart-outline" size={19} color="#2F80ED" />
+                                        <Ionicons name="heart-outline" size={19} color={fg("#2F80ED")} />
                                     </View>
                                     <Text style={styles.bulkBtnText}>{t("actions.addToFavorites")}</Text>
                                 </Pressable>
                                 <Pressable style={styles.bulkBtn} onPress={handleBulkSave}>
                                     <View style={styles.bulkBtnIcon}>
-                                        <Ionicons name="save-outline" size={19} color="#2F80ED" />
+                                        <Ionicons name="save-outline" size={19} color={fg("#2F80ED")} />
                                     </View>
                                     <Text style={styles.bulkBtnText}>{t("actions.saveLocally")}</Text>
                                 </Pressable>
                                 <Pressable style={styles.bulkBtn} onPress={handleBulkDelete}>
                                     <View style={[styles.bulkBtnIcon, styles.bulkBtnIconDanger]}>
-                                        <Ionicons name="trash-outline" size={19} color="#E53935" />
+                                        <Ionicons name="trash-outline" size={19} color={fg("#E53935")} />
                                     </View>
                                     <Text style={[styles.bulkBtnText, styles.bulkBtnTextDanger]}>{t("common.delete")}</Text>
                                 </Pressable>
@@ -584,7 +585,7 @@ export default function HomeScreen() {
                     <View style={pinStyles.overlay}>
                         <View style={pinStyles.box}>
                             <View style={pinStyles.iconWrap}>
-                                <Ionicons name="lock-closed" size={28} color="#374151" />
+                                <Ionicons name="lock-closed" size={28} color={fg("#374151")} />
                             </View>
                             <Text style={pinStyles.title}>
                                 {customFolders.find((f) => f.id === pendingFolderId)?.title ?? ""}
@@ -638,7 +639,7 @@ export default function HomeScreen() {
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
     container: { flex: 1, padding: 16, backgroundColor: "#FFF" },
     topSection: { marginBottom: 6 },
 
@@ -954,7 +955,7 @@ function DeleteConfirmModal({
                 <Animated.View style={[dc.card, { transform: [{ scale: scaleAnim }], opacity: opacityAnim }]}>
                     <Pressable onPress={() => { }}>
                         <View style={dc.iconWrap}>
-                            <Ionicons name="trash-outline" size={26} color="#E53935" />
+                            <Ionicons name="trash-outline" size={26} color={fg("#E53935")} />
                         </View>
                         <Text style={dc.title}>{t("common.confirmDelete")}</Text>
                         <Text style={dc.body} numberOfLines={2}>"{title}"</Text>
@@ -979,7 +980,7 @@ function DeleteConfirmModal({
     );
 }
 
-const dc = StyleSheet.create({
+const dc = themed({
     overlay: {
         flex: 1,
         backgroundColor: "rgba(0,0,0,0.45)",
@@ -1055,7 +1056,7 @@ const dc = StyleSheet.create({
         color: "#fff",
     },
 });
-const pinStyles = StyleSheet.create({
+const pinStyles = themed({
     overlay: {
         flex: 1,
         backgroundColor: "rgba(0,0,0,0.5)",

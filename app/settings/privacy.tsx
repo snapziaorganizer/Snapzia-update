@@ -1,9 +1,10 @@
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ScrollView, Text, View, StyleSheet, Pressable } from "react-native";
+import { ScrollView, Text, View, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Linking } from "react-native";
 import { useTranslation } from "../../src/i18n/useTranslation";
+import { fg, themed } from "../../src/theme/theme";
 
 type SectionProps = {
     title: string;
@@ -16,7 +17,7 @@ function Section({ title, body, icon }: SectionProps) {
         <View style={styles.section}>
             <View style={styles.sectionHeader}>
                 <View style={styles.sectionIconWrap}>
-                    <Ionicons name={icon} size={16} color="#2F80ED" />
+                    <Ionicons name={icon} size={16} color={fg("#2F80ED")} />
                 </View>
                 <Text style={styles.sectionTitle}>{title}</Text>
             </View>
@@ -49,12 +50,12 @@ export default function PrivacyScreen() {
                 {/* Header */}
                 <View style={styles.header}>
                     <Pressable style={styles.closeBtn} onPress={() => router.back()}>
-                        <Ionicons name="chevron-back" size={20} color="#111" />
+                        <Ionicons name="chevron-back" size={20} color={fg("#111")} />
                     </Pressable>
 
                     <View style={styles.heroWrap}>
                         <View style={styles.heroIconWrap}>
-                            <Ionicons name="shield-checkmark" size={32} color="#2F80ED" />
+                            <Ionicons name="shield-checkmark" size={32} color={fg("#2F80ED")} />
                         </View>
                         <Text style={styles.title}>{t("privacy.title")}</Text>
                         <Text style={styles.lastUpdated}>{t("privacy.lastUpdated")}</Text>
@@ -74,7 +75,7 @@ export default function PrivacyScreen() {
                 {/* Contact */}
                 <View style={styles.contactCard}>
                     <View style={styles.contactIconWrap}>
-                        <Ionicons name="mail-outline" size={20} color="#2F80ED" />
+                        <Ionicons name="mail-outline" size={20} color={fg("#2F80ED")} />
                     </View>
                     <View style={{ flex: 1 }}>
                         <Text style={styles.contactLabel}>{t("privacy.s8Title")}</Text>
@@ -90,7 +91,7 @@ export default function PrivacyScreen() {
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
     safe: { flex: 1, backgroundColor: "#fff" },
     scroll: { flex: 1 },
     scrollContent: { paddingBottom: 48 },

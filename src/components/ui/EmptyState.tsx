@@ -1,5 +1,6 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { fg, themed } from "../../theme/theme";
 
 type Props = {
     title: string;
@@ -10,7 +11,7 @@ export default function EmptyState({ title, description }: Props) {
     return (
         <View style={styles.wrap}>
             <View style={styles.iconWrap}>
-                <Ionicons name="images-outline" size={26} color="#2F80ED" />
+                <Ionicons name="images-outline" size={26} color={fg("#2F80ED")} />
             </View>
             <Text style={styles.title}>{title}</Text>
             <Text style={styles.desc}>{description}</Text>
@@ -18,7 +19,7 @@ export default function EmptyState({ title, description }: Props) {
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
     wrap: {
         alignItems: "center",
         justifyContent: "center",

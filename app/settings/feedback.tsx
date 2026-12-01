@@ -2,7 +2,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import {
     View,
     Text,
-    StyleSheet,
     TextInput,
     Pressable,
     ScrollView,
@@ -16,6 +15,7 @@ const FORMSPREE_URL = "https://formspree.io/f/xojkkrqv";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useTranslation } from "../../src/i18n/useTranslation";
+import { fg, themed } from "../../src/theme/theme";
 
 export default function FeedbackScreen() {
     const { t } = useTranslation();
@@ -84,7 +84,7 @@ export default function FeedbackScreen() {
                     style={[styles.successWrap, { transform: [{ scale: successScale }], opacity: successOpacity }]}
                 >
                     <View style={styles.successIconWrap}>
-                        <Ionicons name="checkmark-circle" size={56} color="#2F80ED" />
+                        <Ionicons name="checkmark-circle" size={56} color={fg("#2F80ED")} />
                     </View>
                     <Text style={styles.successTitle}>{t("feedback.thanksTitle")}</Text>
                     <Text style={styles.successBody}>{t("feedback.thanksMessage")}</Text>
@@ -114,10 +114,10 @@ export default function FeedbackScreen() {
                     {/* Header */}
                     <View style={styles.header}>
                         <Pressable style={styles.closeBtn} onPress={() => router.back()}>
-                            <Ionicons name="chevron-back" size={20} color="#111" />
+                            <Ionicons name="chevron-back" size={20} color={fg("#111")} />
                         </Pressable>
                         <View style={styles.headerIconWrap}>
-                            <Ionicons name="chatbubble-ellipses-outline" size={28} color="#2F80ED" />
+                            <Ionicons name="chatbubble-ellipses-outline" size={28} color={fg("#2F80ED")} />
                         </View>
                         <Text style={styles.title}>{t("feedback.title")}</Text>
                         <Text style={styles.subtitle}>{t("feedback.subtitle")}</Text>
@@ -129,7 +129,7 @@ export default function FeedbackScreen() {
                         <View style={styles.fieldWrap}>
                             <Text style={styles.label}>{t("feedback.fullName")}</Text>
                             <View style={[styles.inputWrap, !!errors.name && styles.inputWrapError]}>
-                                <Ionicons name="person-outline" size={16} color="#9AA0A6" style={styles.inputIcon} />
+                                <Ionicons name="person-outline" size={16} color={fg("#9AA0A6")} style={styles.inputIcon} />
                                 <TextInput
                                     value={name}
                                     onChangeText={(v) => { setName(v); setErrors((e) => ({ ...e, name: undefined })); }}
@@ -146,7 +146,7 @@ export default function FeedbackScreen() {
                         <View style={styles.fieldWrap}>
                             <Text style={styles.label}>{t("feedback.email")}</Text>
                             <View style={[styles.inputWrap, !!errors.email && styles.inputWrapError]}>
-                                <Ionicons name="mail-outline" size={16} color="#9AA0A6" style={styles.inputIcon} />
+                                <Ionicons name="mail-outline" size={16} color={fg("#9AA0A6")} style={styles.inputIcon} />
                                 <TextInput
                                     value={email}
                                     onChangeText={(v) => { setEmail(v); setErrors((e) => ({ ...e, email: undefined })); }}
@@ -200,7 +200,7 @@ export default function FeedbackScreen() {
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
     safe: { flex: 1, backgroundColor: "#fff" },
     scroll: { flex: 1 },
     scrollContent: { paddingBottom: 40 },

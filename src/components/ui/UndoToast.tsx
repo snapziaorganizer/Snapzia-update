@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Text, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { themed } from "../../theme/theme";
 
 type UndoToastProps = {
     visible: boolean;
@@ -49,7 +50,7 @@ export default function UndoToast({
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
     root: {
         position: "absolute",
         left: 0,

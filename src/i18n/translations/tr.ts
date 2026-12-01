@@ -163,6 +163,10 @@ export const tr = {
     },
 
     settings: {
+        theme: "Tema",
+        themeSystem: "Sistem",
+        themeLight: "Açık",
+        themeDark: "Koyu",
         limitedAccessMore: "Daha fazla seç",
         limitedAccessHint: "Sınırlı erişim: yalnızca seçtiğin fotoğraflar taranır",
         title: "Ayarlar",

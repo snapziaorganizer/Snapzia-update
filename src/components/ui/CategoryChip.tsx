@@ -1,4 +1,5 @@
-import { Pressable, Text, StyleSheet, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { themed } from "../../theme/theme";
 
 type Props = {
   label: string;
@@ -27,7 +28,7 @@ export default function CategoryChip({ label, count = 0, active, onPress }: Prop
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
   chip: {
     height: 30,
     paddingHorizontal: 12,

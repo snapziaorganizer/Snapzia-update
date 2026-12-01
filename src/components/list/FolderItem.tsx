@@ -1,6 +1,7 @@
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { View, Text, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "../../i18n/useTranslation";
+import { fg, themed } from "../../theme/theme";
 
 type Props = {
   title: string;
@@ -21,24 +22,24 @@ export default function FolderItem({ title, count, isCustom, onPress, onLongPres
       onLongPress={onLongPress}
       delayLongPress={400}
     >
-      <Ionicons name="folder-open-outline" size={22} color="#4F4F4F" />
+      <Ionicons name="folder-open-outline" size={22} color={fg("#4F4F4F")} />
       <View style={styles.textWrap}>
         <View style={styles.titleRow}>
           <Text style={styles.title}>{title}</Text>
           <Ionicons
             name={isCustom ? "create-outline" : "layers-outline"}
             size={14}
-            color="#9AA0A6"
+            color={fg("#9AA0A6")}
           />
         </View>
         <Text style={styles.count}>{count} {itemLabel}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={18} color="#BDBDBD" />
+      <Ionicons name="chevron-forward" size={18} color={fg("#BDBDBD")} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
   row: {
     height: 54,
     borderRadius: 12,

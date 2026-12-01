@@ -1,8 +1,9 @@
 import React from "react";
-import { Modal, View, Text, Pressable, StyleSheet } from "react-native";
+import { Modal, View, Text, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "../../i18n/useTranslation";
+import { fg, themed } from "../../theme/theme";
 
 type ItemActionsSheetProps = {
     visible: boolean;
@@ -53,48 +54,48 @@ export default function ItemActionsSheet({
                             <Ionicons
                                 name={favoriteActive ? "heart" : "heart-outline"}
                                 size={20}
-                                color={favoriteActive ? "#E74C3C" : "#111"}
+                                color={favoriteActive ? fg("#E74C3C") : fg("#111")}
                             />
                             <Text style={styles.rowText}>
                                 {favoriteActive ? t("actions.removeFromFavorites") : t("actions.addToFavorites")}
                             </Text>
                         </View>
-                        <Ionicons name="chevron-forward" size={18} color="#9AA0A6" />
+                        <Ionicons name="chevron-forward" size={18} color={fg("#9AA0A6")} />
                     </Pressable>
 
                     {/* Düzenle (Kategori + Klasörler) */}
                     <Pressable style={styles.row} onPress={onChangeCategory}>
                         <View style={styles.rowLeft}>
-                            <Ionicons name="options-outline" size={20} color="#111" />
+                            <Ionicons name="options-outline" size={20} color={fg("#111")} />
                             <Text style={styles.rowText}>{t("actions.organize")}</Text>
                         </View>
-                        <Ionicons name="chevron-forward" size={18} color="#9AA0A6" />
+                        <Ionicons name="chevron-forward" size={18} color={fg("#9AA0A6")} />
                     </Pressable>
 
                     <Pressable style={styles.row} onPress={onAddNote}>
                         <View style={styles.rowLeft}>
-                            <Ionicons name="document-text-outline" size={20} color="#111" />
+                            <Ionicons name="document-text-outline" size={20} color={fg("#111")} />
                             <Text style={styles.rowText}>{t("actions.addNote")}</Text>
                         </View>
-                        <Ionicons name="chevron-forward" size={18} color="#9AA0A6" />
+                        <Ionicons name="chevron-forward" size={18} color={fg("#9AA0A6")} />
                     </Pressable>
 
                     <Pressable style={styles.row} onPress={onShare}>
                         <View style={styles.rowLeft}>
-                            <Ionicons name="share-social-outline" size={20} color="#111" />
+                            <Ionicons name="share-social-outline" size={20} color={fg("#111")} />
                             <Text style={styles.rowText}>{t("actions.share")}</Text>
                         </View>
-                        <Ionicons name="chevron-forward" size={18} color="#9AA0A6" />
+                        <Ionicons name="chevron-forward" size={18} color={fg("#9AA0A6")} />
                     </Pressable>
 
                     <View style={styles.divider} />
 
                     <Pressable style={[styles.row, styles.dangerRow]} onPress={onDelete}>
                         <View style={styles.rowLeft}>
-                            <Ionicons name="trash-outline" size={20} color="#B42318" />
+                            <Ionicons name="trash-outline" size={20} color={fg("#B42318")} />
                             <Text style={[styles.rowText, styles.dangerText]}>{t("actions.delete")}</Text>
                         </View>
-                        <Ionicons name="chevron-forward" size={18} color="#B42318" />
+                        <Ionicons name="chevron-forward" size={18} color={fg("#B42318")} />
                     </Pressable>
 
                     <Pressable style={styles.cancelBtn} onPress={onClose}>
@@ -106,7 +107,7 @@ export default function ItemActionsSheet({
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
     overlay: {
         flex: 1,
         backgroundColor: "rgba(0,0,0,0.35)",

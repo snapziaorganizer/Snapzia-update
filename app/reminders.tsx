@@ -4,8 +4,6 @@ import {
     Text,
     FlatList,
     Pressable,
-    StyleSheet,
-    
     Modal,
     Animated,
     Platform,
@@ -20,6 +18,7 @@ import NativeAdCard from "../src/components/list/NativeAdCard";
 import { injectAds } from "../src/utils/injectAds";
 import type { ReminderItem } from "../src/store/reminderStore";
 import AssetImage from "../src/components/ui/AssetImage";
+import { fg, themed } from "../src/theme/theme";
 
 const BANNER_AD_UNIT_ID = __DEV__
     ? TestIds.BANNER
@@ -111,7 +110,7 @@ export default function RemindersScreen() {
                         <Ionicons
                             name={isHistory ? "checkmark-circle-outline" : "alarm-outline"}
                             size={13}
-                            color={isHistory ? "#6B7280" : "#7C3AED"}
+                            color={isHistory ? fg("#6B7280") : fg("#7C3AED")}
                         />
                         <Text style={styles.dateText}>{formattedDate}</Text>
                         <Text style={styles.dateDot}>·</Text>
@@ -123,7 +122,7 @@ export default function RemindersScreen() {
                     onPress={() => (isHistory ? handleDelete(reminder) : handleCancel(reminder))}
                     hitSlop={8}
                 >
-                    <Ionicons name={isHistory ? "trash-outline" : "close"} size={16} color="#B42318" />
+                    <Ionicons name={isHistory ? "trash-outline" : "close"} size={16} color={fg("#B42318")} />
                 </Pressable>
             </Pressable>
         );
@@ -134,7 +133,7 @@ export default function RemindersScreen() {
             {/* Header */}
             <View style={styles.topBar}>
                 <Pressable onPress={() => router.back()} style={styles.iconBtn} hitSlop={10}>
-                    <Ionicons name="chevron-back" size={22} color="#111" />
+                    <Ionicons name="chevron-back" size={22} color={fg("#111")} />
                 </Pressable>
                 <Text style={styles.topTitle}>{t("reminders.screenTitle")}</Text>
                 <View style={styles.iconBtnPlaceholder} />
@@ -179,7 +178,7 @@ export default function RemindersScreen() {
                     <Ionicons
                         name={isHistory ? "time-outline" : "alarm-outline"}
                         size={48}
-                        color="#D1D5DB"
+                        color={fg("#D1D5DB")}
                     />
                     <Text style={styles.emptyTitle}>
                         {isHistory ? t("reminders.emptyHistoryTitle") : t("reminders.emptyTitle")}
@@ -262,7 +261,7 @@ function CancelConfirmModal({
                 <Animated.View style={[cm.card, { transform: [{ scale: scaleAnim }], opacity: opacityAnim }]}>
                     <Pressable style={{ width: "100%" }} onPress={() => { }}>
                         <View style={cm.iconWrap}>
-                            <Ionicons name={mode === "delete" ? "trash-outline" : "alarm-outline"} size={26} color="#E53935" />
+                            <Ionicons name={mode === "delete" ? "trash-outline" : "alarm-outline"} size={26} color={fg("#E53935")} />
                         </View>
                         <Text style={cm.title}>
                             {mode === "delete" ? t("common.confirmDelete") : t("reminders.cancelTitle")}
@@ -294,7 +293,7 @@ function CancelConfirmModal({
     );
 }
 
-const cm = StyleSheet.create({
+const cm = themed({
     overlay: {
         flex: 1,
         backgroundColor: "rgba(0,0,0,0.45)",
@@ -334,7 +333,7 @@ const cm = StyleSheet.create({
     btnConfirmText: { fontSize: 14, fontWeight: "700", color: "#fff" },
 });
 
-const styles = StyleSheet.create({
+const styles = themed({
     container: { flex: 1, backgroundColor: "#fff" },
 
     topBar: {

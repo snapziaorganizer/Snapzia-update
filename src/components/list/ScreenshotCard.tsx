@@ -1,7 +1,8 @@
 import React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Text, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import AssetImage from "../ui/AssetImage";
+import { fg, themed } from "../../theme/theme";
 
 export type CardSize = "small" | "medium" | "large";
 
@@ -109,7 +110,7 @@ export default function ScreenshotCard({
                             <Ionicons
                                 name={favoriteActive ? "heart" : "heart-outline"}
                                 size={18}
-                                color={favoriteActive ? "#E74C3C" : "#111"}
+                                color={favoriteActive ? fg("#E74C3C") : fg("#111")}
                             />
                         </Pressable>
                     )}
@@ -119,7 +120,7 @@ export default function ScreenshotCard({
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
     card: {
         flex: 1,
         backgroundColor: "#F7F8FA",

@@ -1,5 +1,5 @@
 import { Stack, useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { View, Text, Image, Animated, StyleSheet, Dimensions, AppState, Platform } from "react-native";
 import * as TrackingTransparency from "expo-tracking-transparency";
 import { FavoritesProvider } from "../src/store/favorites";
@@ -18,12 +18,26 @@ import { ReminderProvider, useReminderStore } from "../src/store/reminderStore";
 import ReminderBanner from "../src/components/ui/ReminderBanner";
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { ThemeProvider, useTheme } from "../src/theme/ThemeProvider";
 import UndoToast from "../src/components/ui/UndoToast";
 import LanguageDownloadModal from "../src/components/ui/LanguageDownloadModal";
 import { UndoProvider, useUndo } from "../src/store/undo";
 import { syncBackgroundTasks } from "../src/background/initBackgroundTasks";
 
 SplashScreen.preventAutoHideAsync();
+
+// Tema degisince ekranlar yeniden kurulur; boylece tum stiller guncellenir.
+function ThemedScreens() {
+    const { dark } = useTheme();
+    return (
+        <Fragment key={dark ? "dark" : "light"}>
+            <Stack screenOptions={{ headerShown: false }} />
+            <GlobalUndoToast />
+            <LanguageDownloadModal />
+            <ReminderBanner />
+        </Fragment>
+    );
+}
 
 Notifications.setNotificationHandler({
     handleNotification: async () => ({
@@ -180,6 +194,7 @@ export default function RootLayout() {
     }, []);
 
     return (
+        <ThemeProvider>
         <LanguageProvider>
             <AppSettingsProvider>
                 <FoldersProvider>
@@ -193,10 +208,7 @@ export default function RootLayout() {
                                         <BackgroundTasksSync />
                                         <ScreenshotScanner />
                                         <NotificationResponseListener />
-                                        <Stack screenOptions={{ headerShown: false }} />
-                                        <GlobalUndoToast />
-                                        <LanguageDownloadModal />
-                                        <ReminderBanner />
+                                        <ThemedScreens />
                                         {!splashDone && (
                                             <AnimatedSplash onFinish={() => setSplashDone(true)} />
                                         )}
@@ -210,6 +222,7 @@ export default function RootLayout() {
                 </FoldersProvider>
             </AppSettingsProvider>
         </LanguageProvider>
+        </ThemeProvider>
     );
 }
 

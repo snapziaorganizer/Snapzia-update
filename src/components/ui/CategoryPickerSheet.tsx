@@ -1,8 +1,9 @@
 import React from "react";
-import { Modal, View, Text, Pressable, StyleSheet } from "react-native";
+import { Modal, View, Text, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "../../i18n/useTranslation";
+import { fg, themed } from "../../theme/theme";
 
 export type CategoryKey = "shopping" | "messages" | "ideas" | "documents" | "media" | "other";
 
@@ -44,7 +45,7 @@ export default function CategoryPickerSheet({ visible, value, onClose, onSelect 
                                 }}
                             >
                                 <Text style={styles.rowText}>{t(`categories.${key}` as any)}</Text>
-                                {selected && <Ionicons name="checkmark" size={18} color="#2F80ED" />}
+                                {selected && <Ionicons name="checkmark" size={18} color={fg("#2F80ED")} />}
                             </Pressable>
                         );
                     })}
@@ -58,7 +59,7 @@ export default function CategoryPickerSheet({ visible, value, onClose, onSelect 
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
     overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)", justifyContent: "flex-end" },
     sheet: { backgroundColor: "#fff", borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 14 },
     title: { fontSize: 16, fontWeight: "800", color: "#111", marginBottom: 10 },

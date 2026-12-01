@@ -163,6 +163,10 @@ export const it = {
     },
 
     settings: {
+        theme: "Tema",
+        themeSystem: "Sistema",
+        themeLight: "Chiaro",
+        themeDark: "Scuro",
         limitedAccessMore: "Seleziona altre foto",
         limitedAccessHint: "Accesso limitato: vengono analizzate solo le foto selezionate",
         title: "Impostazioni",

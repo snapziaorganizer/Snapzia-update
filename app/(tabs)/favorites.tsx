@@ -1,7 +1,6 @@
 import {
     View,
     Text,
-    StyleSheet,
     FlatList,
     TouchableOpacity,
     Modal,
@@ -34,6 +33,7 @@ import { useAdManager } from "../../src/hooks/useAdManager";
 import { onFavoriteAdded } from "../../src/hooks/useInAppReview";
 import { resolveFileUri } from "../../src/utils/assetUri";
 import { Platform } from "react-native";
+import { fg, themed } from "../../src/theme/theme";
 
 type SizeOption = "small" | "medium" | "large";
 type SortOption = "newest" | "oldest" | "title";
@@ -230,7 +230,7 @@ export default function FavoritesScreen() {
                         <View style={styles.headerLeft}>
                             <View style={styles.headerBadgeRow}>
                                 <View style={styles.headerIconWrap}>
-                                    <Ionicons name="heart" size={14} color="#E74C3C" />
+                                    <Ionicons name="heart" size={14} color={fg("#E74C3C")} />
                                 </View>
                                 <Text style={styles.headerBadgeText}>SnapZia</Text>
                             </View>
@@ -244,15 +244,15 @@ export default function FavoritesScreen() {
                         <View style={styles.headerActions}>
                             {selectionMode ? (
                                 <TouchableOpacity style={styles.iconBtn} onPress={exitSelectionMode}>
-                                    <Ionicons name="close" size={18} color="#111" />
+                                    <Ionicons name="close" size={18} color={fg("#111")} />
                                 </TouchableOpacity>
                             ) : (
                                 <>
                                     <TouchableOpacity style={styles.iconBtn} onPress={() => setSortModalVisible(true)}>
-                                        <Ionicons name="swap-vertical" size={18} color="#111" />
+                                        <Ionicons name="swap-vertical" size={18} color={fg("#111")} />
                                     </TouchableOpacity>
                                     <TouchableOpacity style={styles.iconBtn} onPress={() => setSizeModalVisible(true)}>
-                                        <Ionicons name="grid-outline" size={18} color="#111" />
+                                        <Ionicons name="grid-outline" size={18} color={fg("#111")} />
                                     </TouchableOpacity>
                                 </>
                             )}
@@ -261,7 +261,7 @@ export default function FavoritesScreen() {
 
                     {/* Search */}
                     <View style={styles.searchWrap}>
-                        <Ionicons name="search" size={18} color="#6B7280" />
+                        <Ionicons name="search" size={18} color={fg("#6B7280")} />
                         <TextInput
                             style={styles.searchInput}
                             value={q}
@@ -275,20 +275,20 @@ export default function FavoritesScreen() {
                         />
                         {!!q.length && (
                             <Pressable onPress={() => setQ("")} hitSlop={10}>
-                                <Ionicons name="close-circle" size={18} color="#9AA0A6" />
+                                <Ionicons name="close-circle" size={18} color={fg("#9AA0A6")} />
                             </Pressable>
                         )}
                     </View>
 
                     {favorites.length === 0 ? (
                         <View style={styles.emptyWrap}>
-                            <Ionicons name="heart-outline" size={30} color="#9AA0A6" />
+                            <Ionicons name="heart-outline" size={30} color={fg("#9AA0A6")} />
                             <Text style={styles.emptyTitle}>{t("favorites.emptyTitle")}</Text>
                             <Text style={styles.emptyDesc}>{t("favorites.empty")}</Text>
                         </View>
                     ) : filteredSorted.length === 0 ? (
                         <View style={styles.emptyWrap}>
-                            <Ionicons name="search-outline" size={30} color="#9AA0A6" />
+                            <Ionicons name="search-outline" size={30} color={fg("#9AA0A6")} />
                             <Text style={styles.emptyTitle}>{t("favorites.noResultsTitle")}</Text>
                             <Text style={styles.emptyDesc}>{t("favorites.noResultsDesc")}</Text>
                         </View>
@@ -342,19 +342,19 @@ export default function FavoritesScreen() {
                                 <View style={styles.bulkBtnRow}>
                                     <Pressable style={styles.bulkBtn} onPress={handleBulkRemoveFavorite}>
                                         <View style={styles.bulkBtnIcon}>
-                                            <Ionicons name="heart-dislike-outline" size={19} color="#2F80ED" />
+                                            <Ionicons name="heart-dislike-outline" size={19} color={fg("#2F80ED")} />
                                         </View>
                                         <Text style={styles.bulkBtnText}>{t("actions.removeFromFavorites")}</Text>
                                     </Pressable>
                                     <Pressable style={styles.bulkBtn} onPress={handleBulkSave}>
                                         <View style={styles.bulkBtnIcon}>
-                                            <Ionicons name="save-outline" size={19} color="#2F80ED" />
+                                            <Ionicons name="save-outline" size={19} color={fg("#2F80ED")} />
                                         </View>
                                         <Text style={styles.bulkBtnText}>{t("actions.saveLocally")}</Text>
                                     </Pressable>
                                     <Pressable style={styles.bulkBtn} onPress={handleBulkDelete}>
                                         <View style={[styles.bulkBtnIcon, styles.bulkBtnIconDanger]}>
-                                            <Ionicons name="trash-outline" size={19} color="#E53935" />
+                                            <Ionicons name="trash-outline" size={19} color={fg("#E53935")} />
                                         </View>
                                         <Text style={[styles.bulkBtnText, styles.bulkBtnTextDanger]}>{t("common.delete")}</Text>
                                     </Pressable>
@@ -390,7 +390,7 @@ export default function FavoritesScreen() {
                                         }}
                                     >
                                         <Text style={styles.optionText}>{opt.label}</Text>
-                                        {size === opt.key && <Ionicons name="checkmark" size={18} color="#2F80ED" />}
+                                        {size === opt.key && <Ionicons name="checkmark" size={18} color={fg("#2F80ED")} />}
                                     </Pressable>
                                 ))}
                             </View>
@@ -424,7 +424,7 @@ export default function FavoritesScreen() {
                                         }}
                                     >
                                         <Text style={styles.optionText}>{opt.label}</Text>
-                                        {sort === opt.key && <Ionicons name="checkmark" size={18} color="#2F80ED" />}
+                                        {sort === opt.key && <Ionicons name="checkmark" size={18} color={fg("#2F80ED")} />}
                                     </Pressable>
                                 ))}
                             </View>
@@ -468,7 +468,7 @@ export default function FavoritesScreen() {
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
     safe: { flex: 1, backgroundColor: "#fff" },
     container: { flex: 1, paddingHorizontal: 16, paddingTop: 6 },
 
@@ -570,7 +570,7 @@ const styles = StyleSheet.create({
         padding: 20,
     },
     modalCard: { width: "100%", backgroundColor: "#fff", borderRadius: 16, padding: 16 },
-    modalTitle: { fontSize: 16, fontWeight: "900", marginBottom: 10 },
+    modalTitle: { color: "#111", fontSize: 16, fontWeight: "900", marginBottom: 10 },
 
     optionRow: {
         height: 48,
@@ -581,7 +581,7 @@ const styles = StyleSheet.create({
         justifyContent: "space-between",
     },
     optionActive: { backgroundColor: "#EEF4FF" },
-    optionText: { fontSize: 14, fontWeight: "800" },
+    optionText: { color: "#111", fontSize: 14, fontWeight: "800" },
 
     bulkBar: {
         position: "absolute",
@@ -685,7 +685,7 @@ function DeleteConfirmModal({
                 <Animated.View style={[dc.card, { transform: [{ scale: scaleAnim }], opacity: opacityAnim }]}>
                     <Pressable onPress={() => { }}>
                         <View style={dc.iconWrap}>
-                            <Ionicons name="trash-outline" size={26} color="#E53935" />
+                            <Ionicons name="trash-outline" size={26} color={fg("#E53935")} />
                         </View>
                         <Text style={dc.title}>{t("common.confirmDelete")}</Text>
                         <Text style={dc.body} numberOfLines={2}>
@@ -712,7 +712,7 @@ function DeleteConfirmModal({
     );
 }
 
-const dc = StyleSheet.create({
+const dc = themed({
     overlay: {
         flex: 1,
         backgroundColor: "rgba(0,0,0,0.45)",

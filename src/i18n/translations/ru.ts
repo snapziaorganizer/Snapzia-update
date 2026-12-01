@@ -163,6 +163,10 @@ export const ru = {
     },
 
     settings: {
+        theme: "Тема",
+        themeSystem: "Системная",
+        themeLight: "Светлая",
+        themeDark: "Тёмная",
         limitedAccessMore: "Выбрать ещё фото",
         limitedAccessHint: "Ограниченный доступ: сканируются только выбранные фото",
         title: "Настройки",

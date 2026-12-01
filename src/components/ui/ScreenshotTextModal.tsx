@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { View, Text, Modal, Pressable, StyleSheet, ScrollView, ActivityIndicator, Linking } from "react-native";
+import { View, Text, Modal, Pressable, ScrollView, ActivityIndicator, Linking } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import MlkitOcr from "rn-mlkit-ocr";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTranslation } from "../../i18n/useTranslation";
+import { fg, themed } from "../../theme/theme";
 
 type Props = {
     visible: boolean;
@@ -200,7 +201,7 @@ export default function ScreenshotTextModal({ visible, uri, fallbackText, onClos
             <View style={[styles.container, { paddingTop: Math.max(24, insets.top + 8) }]}>
                 <View style={styles.topBar}>
                     <Pressable onPress={onClose} style={styles.iconBtn} hitSlop={10}>
-                        <Ionicons name="close" size={22} color="#111" />
+                        <Ionicons name="close" size={22} color={fg("#111")} />
                     </Pressable>
                     <Text style={styles.topTitle}>{t("screenshotDetail.copyTextTitle")}</Text>
                     <View style={styles.iconBtnPlaceholder} />
@@ -212,7 +213,7 @@ export default function ScreenshotTextModal({ visible, uri, fallbackText, onClos
                     </View>
                 ) : noText ? (
                     <View style={styles.center}>
-                        <Ionicons name="text-outline" size={44} color="#D1D5DB" />
+                        <Ionicons name="text-outline" size={44} color={fg("#D1D5DB")} />
                         <Text style={styles.emptyText}>{t("screenshotDetail.noTextFound")}</Text>
                     </View>
                 ) : (
@@ -226,13 +227,13 @@ export default function ScreenshotTextModal({ visible, uri, fallbackText, onClos
                                 {entities.map((e) => (
                                     <Pressable key={e.type + e.copy} style={styles.entityRow} onPress={() => openEntity(e)}>
                                         <View style={styles.entityIcon}>
-                                            <Ionicons name={ENTITY_ICON[e.type]} size={16} color="#2F80ED" />
+                                            <Ionicons name={ENTITY_ICON[e.type]} size={16} color={fg("#2F80ED")} />
                                         </View>
                                         <Text style={styles.entityText} numberOfLines={1}>
                                             {e.display}
                                         </Text>
                                         <Pressable onPress={() => copyValue(e.copy)} hitSlop={8} style={styles.entityCopy}>
-                                            <Ionicons name="copy-outline" size={16} color="#6B7280" />
+                                            <Ionicons name="copy-outline" size={16} color={fg("#6B7280")} />
                                         </Pressable>
                                     </Pressable>
                                 ))}
@@ -265,7 +266,7 @@ export default function ScreenshotTextModal({ visible, uri, fallbackText, onClos
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
     container: { flex: 1, backgroundColor: "#fff" },
 
     topBar: {

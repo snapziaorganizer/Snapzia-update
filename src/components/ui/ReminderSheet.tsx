@@ -4,7 +4,6 @@ import {
     View,
     Text,
     Pressable,
-    StyleSheet,
     TextInput,
     Platform,
     Alert,
@@ -15,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { useReminders } from "../../store/useReminders";
 import { useTranslation } from "../../i18n/useTranslation";
+import { fg, themed } from "../../theme/theme";
 
 type Props = {
     visible: boolean;
@@ -163,12 +163,12 @@ export default function ReminderSheet({
                     <View style={styles.headerRow}>
                         <View style={styles.headerLeft}>
                             <View style={styles.headerIcon}>
-                                <Ionicons name="alarm-outline" size={18} color="#2F80ED" />
+                                <Ionicons name="alarm-outline" size={18} color={fg("#2F80ED")} />
                             </View>
                             <Text style={styles.headerTitle}>{t("reminders.createTitle")}</Text>
                         </View>
                         <Pressable onPress={onClose} hitSlop={10}>
-                            <Ionicons name="close" size={22} color="#111" />
+                            <Ionicons name="close" size={22} color={fg("#111")} />
                         </Pressable>
                     </View>
 
@@ -177,7 +177,7 @@ export default function ReminderSheet({
                         <Ionicons
                             name={isPremium ? "infinite" : "ticket-outline"}
                             size={13}
-                            color={isPremium ? "#7C3AED" : "#2F80ED"}
+                            color={isPremium ? fg("#7C3AED") : fg("#2F80ED")}
                         />
                         <Text style={[styles.quotaText, isPremium && styles.quotaTextPremium]}>
                             {quotaLabel}
@@ -199,11 +199,11 @@ export default function ReminderSheet({
                     <Text style={styles.label}>{t("reminders.dateTimeLabel")}</Text>
                     <View style={styles.dateRow}>
                         <Pressable style={styles.datePill} onPress={() => setShowDatePicker(true)}>
-                            <Ionicons name="calendar-outline" size={16} color="#2F80ED" />
+                            <Ionicons name="calendar-outline" size={16} color={fg("#2F80ED")} />
                             <Text style={styles.datePillText}>{formattedDate}</Text>
                         </Pressable>
                         <Pressable style={styles.datePill} onPress={() => setShowTimePicker(true)}>
-                            <Ionicons name="time-outline" size={16} color="#2F80ED" />
+                            <Ionicons name="time-outline" size={16} color={fg("#2F80ED")} />
                             <Text style={styles.datePillText}>{formattedTime}</Text>
                         </Pressable>
                     </View>
@@ -244,7 +244,7 @@ export default function ReminderSheet({
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
     overlay: {
         flex: 1,
         backgroundColor: "rgba(0,0,0,0.35)",

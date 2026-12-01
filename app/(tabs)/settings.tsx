@@ -19,8 +19,10 @@ import { useAdManager } from "../../src/hooks/useAdManager";
 import { usePurchases } from "../../src/hooks/usePurchases";
 import PaywallModal from "../../src/components/ui/PaywallModal";
 import * as MediaLibrary from "expo-media-library";
+import { useTheme } from "../../src/theme/ThemeProvider";
 import { clearIosSeen } from "../../src/services/screenshotScanner";
 import { Platform } from "react-native";
+import { fg, themed } from "../../src/theme/theme";
 
 type IntervalOption = { labelKey: string; value: number };
 
@@ -71,7 +73,7 @@ function Row({
                         emphasize && styles.rowIconWrapEmphasize,
                     ]}
                 >
-                    <Ionicons name={icon} size={18} color={danger ? "#B42318" : emphasize ? "#2F80ED" : "#111"} />
+                    <Ionicons name={icon} size={18} color={danger ? fg("#B42318") : emphasize ? fg("#2F80ED") : fg("#111")} />
                 </View>
                 <View style={{ flex: 1 }}>
                     <Text style={[styles.rowTitle, danger && styles.rowTitleDanger]} numberOfLines={1}>
@@ -98,6 +100,22 @@ export default function SettingsScreen() {
     const router = useRouter();
     const { t } = useTranslation();
     const { language, setLanguage } = useLanguage();
+    const { preference: themePreference, setPreference: setThemePreference } = useTheme();
+    const themeLabels = {
+        system: t("settings.themeSystem"),
+        light: t("settings.themeLight"),
+        dark: t("settings.themeDark"),
+    };
+    const chooseTheme = () =>
+        Alert.alert(
+            t("settings.theme"),
+            undefined,
+            (["system", "light", "dark"] as const).map((value) => ({
+                text: themeLabels[value],
+                onPress: () => setThemePreference(value),
+            })),
+            { cancelable: true }
+        );
     const insets = useSafeAreaInsets();
 
     const {
@@ -260,12 +278,12 @@ export default function SettingsScreen() {
                             right={
                                 mediaPermission === "granted" ? (
                                     <View style={styles.permGrantedBadge}>
-                                        <Ionicons name="checkmark" size={13} color="#16A34A" />
+                                        <Ionicons name="checkmark" size={13} color={fg("#16A34A")} />
                                         <Text style={styles.permGrantedText}>{t("settings.active")}</Text>
                                     </View>
                                 ) : (
                                     <View style={styles.permDeniedBadge}>
-                                        <Ionicons name="close" size={13} color="#E53935" />
+                                        <Ionicons name="close" size={13} color={fg("#E53935")} />
                                         <Text style={styles.permDeniedText}>{t("settings.inactive")}</Text>
                                     </View>
                                 )
@@ -283,16 +301,16 @@ export default function SettingsScreen() {
                                         await checkMediaPermission();
                                         await scanNow();
                                     }}
-                                    right={<Ionicons name="chevron-forward" size={18} color="#9AA0A6" />}
+                                    right={<Ionicons name="chevron-forward" size={18} color={fg("#9AA0A6")} />}
                                 />
                             </>
                         )}
                         <Pressable style={styles.infoBox} onPress={() => setPermInfoExpanded(v => !v)}>
-                            <Ionicons name="shield-checkmark-outline" size={15} color="#2F80ED" style={{ marginTop: 1 }} />
+                            <Ionicons name="shield-checkmark-outline" size={15} color={fg("#2F80ED")} style={{ marginTop: 1 }} />
                             <View style={{ flex: 1 }}>
                                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                                    <Text style={[styles.infoBoxText, { fontWeight: "700", color: "#2F80ED" }]}>{t("settings.permissionInfoTitle")}</Text>
-                                    <Ionicons name={permInfoExpanded ? "chevron-up" : "chevron-down"} size={14} color="#2F80ED" />
+                                    <Text style={[styles.infoBoxText, { fontWeight: "700", color: fg("#2F80ED") }]}>{t("settings.permissionInfoTitle")}</Text>
+                                    <Ionicons name={permInfoExpanded ? "chevron-up" : "chevron-down"} size={14} color={fg("#2F80ED")} />
                                 </View>
                                 {permInfoExpanded && (
                                     <Text style={[styles.infoBoxText, { marginTop: 6 }]}>{t("settings.permissionInfoBody")}</Text>
@@ -327,7 +345,7 @@ export default function SettingsScreen() {
                                 <Ionicons
                                     name="chevron-forward"
                                     size={18}
-                                    color={settings.autoScanEnabled ? "#9AA0A6" : "#D0D5DD"}
+                                    color={settings.autoScanEnabled ? fg("#9AA0A6") : fg("#D0D5DD")}
                                 />
                             }
                         />
@@ -343,7 +361,7 @@ export default function SettingsScreen() {
                                 <Ionicons
                                     name="chevron-forward"
                                     size={18}
-                                    color={scanNowDisabled ? "#D0D5DD" : "#2F80ED"}
+                                    color={scanNowDisabled ? fg("#D0D5DD") : fg("#2F80ED")}
                                 />
                             }
                         />
@@ -351,6 +369,14 @@ export default function SettingsScreen() {
 
                     {/* General */}
                     <SectionCard title={t("settings.generalSection")}>
+                        <Row
+                            icon="moon-outline"
+                            title={t("settings.theme")}
+                            subtitle={themeLabels[themePreference]}
+                            onPress={chooseTheme}
+                            right={<Ionicons name="chevron-forward" size={18} color={fg("#9AA0A6")} />}
+                        />
+                        <Divider />
                         <Row
                             icon="language-outline"
                             title={t("settings.language")}
@@ -370,7 +396,7 @@ export default function SettingsScreen() {
                                     : t("settings.english")
                             }
                             onPress={() => setLanguageModalVisible(true)}
-                            right={<Ionicons name="chevron-forward" size={18} color="#9AA0A6" />}
+                            right={<Ionicons name="chevron-forward" size={18} color={fg("#9AA0A6")} />}
                         />
                     </SectionCard>
 
@@ -396,7 +422,7 @@ export default function SettingsScreen() {
                                     subtitle={t("settings.removeAdsHint")}
                                     emphasize
                                     onPress={() => setPaywallVisible(true)}
-                                    right={<Ionicons name="chevron-forward" size={18} color="#2F80ED" />}
+                                    right={<Ionicons name="chevron-forward" size={18} color={fg("#2F80ED")} />}
                                 />
                                 <Divider />
                                 <Row
@@ -411,7 +437,7 @@ export default function SettingsScreen() {
                                             Alert.alert(t("paywall.restoreNotFoundTitle"), t("paywall.restoreNotFoundBody"));
                                         }
                                     }}
-                                    right={<Ionicons name="chevron-forward" size={18} color="#9AA0A6" />}
+                                    right={<Ionicons name="chevron-forward" size={18} color={fg("#9AA0A6")} />}
                                 />
                             </>
                         )}
@@ -424,7 +450,7 @@ export default function SettingsScreen() {
                             title={t("settings.howToUse")}
                             subtitle={t("settings.howToUseHint")}
                             onPress={() => setHowToUseVisible(true)}
-                            right={<Ionicons name="chevron-forward" size={18} color="#9AA0A6" />}
+                            right={<Ionicons name="chevron-forward" size={18} color={fg("#9AA0A6")} />}
                         />
                         <Divider />
                         {Platform.OS !== "ios" && (
@@ -434,7 +460,7 @@ export default function SettingsScreen() {
                             title={t("settings.rateApp")}
                             subtitle={t("settings.rateAppHint")}
                             onPress={handleRateApp}
-                            right={<Ionicons name="chevron-forward" size={18} color="#F59E0B" />}
+                            right={<Ionicons name="chevron-forward" size={18} color={fg("#F59E0B")} />}
                         />
                         <Divider />
                         {/* DeciSpin Promo Banner */}
@@ -447,7 +473,7 @@ export default function SettingsScreen() {
                             }
                         >
                             <View style={styles.deciSpinIconWrap}>
-                                <Ionicons name="disc-outline" size={22} color="#7C3AED" />
+                                <Ionicons name="disc-outline" size={22} color={fg("#7C3AED")} />
                             </View>
                             <View style={{ flex: 1 }}>
                                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -460,7 +486,7 @@ export default function SettingsScreen() {
                                     {t("settings.deciSpinPromo")}
                                 </Text>
                             </View>
-                            <Ionicons name="open-outline" size={16} color="#7C3AED" />
+                            <Ionicons name="open-outline" size={16} color={fg("#7C3AED")} />
                         </Pressable>
                         <Divider />
                         </>
@@ -469,14 +495,14 @@ export default function SettingsScreen() {
                             icon="help-circle-outline"
                             title={t("settings.feedback")}
                             onPress={() => router.push("/settings/feedback")}
-                            right={<Ionicons name="chevron-forward" size={18} color="#9AA0A6" />}
+                            right={<Ionicons name="chevron-forward" size={18} color={fg("#9AA0A6")} />}
                         />
                         <Divider />
                         <Row
                             icon="shield-checkmark-outline"
                             title={t("settings.privacyPolicy")}
                             onPress={() => router.push("/settings/privacy")}
-                            right={<Ionicons name="chevron-forward" size={18} color="#9AA0A6" />}
+                            right={<Ionicons name="chevron-forward" size={18} color={fg("#9AA0A6")} />}
                         />
                     </SectionCard>
 
@@ -494,7 +520,7 @@ export default function SettingsScreen() {
                             }
                         />
                         <View style={styles.infoBox}>
-                            <Ionicons name="lock-closed-outline" size={15} color="#2F80ED" style={{ marginTop: 1 }} />
+                            <Ionicons name="lock-closed-outline" size={15} color={fg("#2F80ED")} style={{ marginTop: 1 }} />
                             <Text style={styles.infoBoxText}>{t("settings.autoSaveInfo")}</Text>
                         </View>
                         <Divider />
@@ -504,7 +530,7 @@ export default function SettingsScreen() {
                             subtitle={t("settings.clearDataHint")}
                             danger
                             onPress={handleClearData}
-                            right={<Ionicons name="chevron-forward" size={18} color="#B42318" />}
+                            right={<Ionicons name="chevron-forward" size={18} color={fg("#B42318")} />}
                         />
                     </SectionCard>
                 </ScrollView>
@@ -531,7 +557,7 @@ export default function SettingsScreen() {
                                 >
                                     <Text style={styles.sheetItemText}>{t(opt.labelKey)}</Text>
                                     {settings.scanIntervalSec === opt.value && (
-                                        <Ionicons name="checkmark" size={18} color="#2F80ED" />
+                                        <Ionicons name="checkmark" size={18} color={fg("#2F80ED")} />
                                     )}
                                 </Pressable>
                             ))}
@@ -558,7 +584,7 @@ export default function SettingsScreen() {
                                 }}
                             >
                                 <Text style={styles.sheetItemText}>{t("settings.turkish")}</Text>
-                                {language === "tr" && <Ionicons name="checkmark" size={18} color="#2F80ED" />}
+                                {language === "tr" && <Ionicons name="checkmark" size={18} color={fg("#2F80ED")} />}
                             </Pressable>
 
                             <Pressable
@@ -569,7 +595,7 @@ export default function SettingsScreen() {
                                 }}
                             >
                                 <Text style={styles.sheetItemText}>{t("settings.english")}</Text>
-                                {language === "en" && <Ionicons name="checkmark" size={18} color="#2F80ED" />}
+                                {language === "en" && <Ionicons name="checkmark" size={18} color={fg("#2F80ED")} />}
                             </Pressable>
 
                             <Pressable
@@ -580,7 +606,7 @@ export default function SettingsScreen() {
                                 }}
                             >
                                 <Text style={styles.sheetItemText}>{t("settings.spanish")}</Text>
-                                {language === "es" && <Ionicons name="checkmark" size={18} color="#2F80ED" />}
+                                {language === "es" && <Ionicons name="checkmark" size={18} color={fg("#2F80ED")} />}
                             </Pressable>
 
                             <Pressable
@@ -591,7 +617,7 @@ export default function SettingsScreen() {
                                 }}
                             >
                                 <Text style={styles.sheetItemText}>{t("settings.french")}</Text>
-                                {language === "fr" && <Ionicons name="checkmark" size={18} color="#2F80ED" />}
+                                {language === "fr" && <Ionicons name="checkmark" size={18} color={fg("#2F80ED")} />}
                             </Pressable>
 
                             <Pressable
@@ -602,7 +628,7 @@ export default function SettingsScreen() {
                                 }}
                             >
                                 <Text style={styles.sheetItemText}>{t("settings.italian")}</Text>
-                                {language === "it" && <Ionicons name="checkmark" size={18} color="#2F80ED" />}
+                                {language === "it" && <Ionicons name="checkmark" size={18} color={fg("#2F80ED")} />}
                             </Pressable>
 
                             <Pressable
@@ -613,7 +639,7 @@ export default function SettingsScreen() {
                                 }}
                             >
                                 <Text style={styles.sheetItemText}>{t("settings.german")}</Text>
-                                {language === "de" && <Ionicons name="checkmark" size={18} color="#2F80ED" />}
+                                {language === "de" && <Ionicons name="checkmark" size={18} color={fg("#2F80ED")} />}
                             </Pressable>
 
                             <Pressable
@@ -624,7 +650,7 @@ export default function SettingsScreen() {
                                 }}
                             >
                                 <Text style={styles.sheetItemText}>{t("settings.russian")}</Text>
-                                {language === "ru" && <Ionicons name="checkmark" size={18} color="#2F80ED" />}
+                                {language === "ru" && <Ionicons name="checkmark" size={18} color={fg("#2F80ED")} />}
                             </Pressable>
                         </View>
                     </Pressable>
@@ -657,7 +683,7 @@ export default function SettingsScreen() {
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed({
     screen: { flex: 1, backgroundColor: "#fff" },
 
     header: {
@@ -878,7 +904,7 @@ function ClearDataConfirmModal({
                 <Animated.View style={[dc.card, { transform: [{ scale: scaleAnim }], opacity: opacityAnim }]}>
                     <Pressable onPress={() => { }}>
                         <View style={dc.iconWrap}>
-                            <Ionicons name="trash-outline" size={26} color="#E53935" />
+                            <Ionicons name="trash-outline" size={26} color={fg("#E53935")} />
                         </View>
                         <Text style={dc.title}>{t("common.confirmClearData")}</Text>
                         <Text style={dc.body}>{t("common.clearDataBody")}</Text>
@@ -903,7 +929,7 @@ function ClearDataConfirmModal({
     );
 }
 
-const dc = StyleSheet.create({
+const dc = themed({
     overlay: {
         flex: 1,
         backgroundColor: "rgba(0,0,0,0.45)",
@@ -1037,7 +1063,7 @@ function ScanResultModal({
                             <Ionicons
                                 name={found ? "images-outline" : "checkmark-circle-outline"}
                                 size={28}
-                                color={found ? "#16A34A" : "#2F80ED"}
+                                color={found ? fg("#16A34A") : fg("#2F80ED")}
                             />
                         </View>
                         <Text style={sr.title}>{t("settings.scanTitle")}</Text>
@@ -1069,7 +1095,7 @@ function ScanResultModal({
     );
 }
 
-const sr = StyleSheet.create({
+const sr = themed({
     summary: {
         alignSelf: "stretch",
         backgroundColor: "#F5F7FA",
@@ -1175,14 +1201,14 @@ function HowToUseModal({ visible, onClose }: { visible: boolean; onClose: () => 
                     {/* Header */}
                     <View style={hw.header}>
                         <View style={hw.iconWrap}>
-                            <Ionicons name="book-outline" size={22} color="#2F80ED" />
+                            <Ionicons name="book-outline" size={22} color={fg("#2F80ED")} />
                         </View>
                         <View style={{ flex: 1 }}>
                             <Text style={hw.title}>{t("settings.howToUse")}</Text>
                             <Text style={hw.subtitle}>{t("settings.howToUseSubtitle")}</Text>
                         </View>
                         <Pressable onPress={onClose} hitSlop={14}>
-                            <Ionicons name="close" size={22} color="#9AA0A6" />
+                            <Ionicons name="close" size={22} color={fg("#9AA0A6")} />
                         </Pressable>
                     </View>
 
@@ -1201,7 +1227,7 @@ function HowToUseModal({ visible, onClose }: { visible: boolean; onClose: () => 
                                     {i < steps.length - 1 && <View style={hw.stepLine} />}
                                 </View>
                                 <View style={hw.stepIconWrap}>
-                                    <Ionicons name={step.icon} size={20} color="#2F80ED" />
+                                    <Ionicons name={step.icon} size={20} color={fg("#2F80ED")} />
                                 </View>
                                 <View style={{ flex: 1 }}>
                                     <Text style={hw.stepTitle}>{step.title}</Text>
@@ -1215,7 +1241,7 @@ function HowToUseModal({ visible, onClose }: { visible: boolean; onClose: () => 
                             style={({ pressed }) => [hw.videoBtn, pressed && { opacity: 0.75 }]}
                             onPress={() => Linking.openURL(HOW_TO_VIDEO_URL).catch(() => {})}
                         >
-                            <Ionicons name="logo-youtube" size={22} color="#FF0000" />
+                            <Ionicons name="logo-youtube" size={22} color={fg("#FF0000")} />
                             <Text style={hw.videoBtnText}>{t("settings.watchVideo")}</Text>
                         </Pressable>
 
@@ -1233,7 +1259,7 @@ function HowToUseModal({ visible, onClose }: { visible: boolean; onClose: () => 
     );
 }
 
-const hw = StyleSheet.create({
+const hw = themed({
     overlay: {
         flex: 1,
         justifyContent: "flex-end",

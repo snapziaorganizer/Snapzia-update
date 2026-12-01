@@ -24,6 +24,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePurchases } from "../../hooks/usePurchases";
 import { useTranslation } from "../../i18n/useTranslation";
+import { fg, themed } from "../../theme/theme";
 
 type Props = {
     visible: boolean;
@@ -94,13 +95,13 @@ export default function PaywallModal({ visible, onClose, onPurchaseSuccess }: Pr
 
                     {/* Kapat butonu */}
                     <Pressable style={pw.closeBtn} onPress={onClose} hitSlop={12}>
-                        <Ionicons name="close" size={20} color="#9AA0A6" />
+                        <Ionicons name="close" size={20} color={fg("#9AA0A6")} />
                     </Pressable>
 
                     {/* İkon + Başlık */}
                     <View style={pw.heroWrap}>
                         <View style={pw.heroIcon}>
-                            <Ionicons name="sparkles" size={28} color="#2F80ED" />
+                            <Ionicons name="sparkles" size={28} color={fg("#2F80ED")} />
                         </View>
                         <Text style={pw.heroTitle}>{t("paywall.title")}</Text>
                         <Text style={pw.heroSubtitle}>{t("paywall.subtitle")}</Text>
@@ -111,7 +112,7 @@ export default function PaywallModal({ visible, onClose, onPurchaseSuccess }: Pr
                         {FEATURES.map((f) => (
                             <View key={f.key} style={pw.featureRow}>
                                 <View style={pw.featureIconWrap}>
-                                    <Ionicons name={f.icon} size={17} color="#2F80ED" />
+                                    <Ionicons name={f.icon} size={17} color={fg("#2F80ED")} />
                                 </View>
                                 <Text style={pw.featureText}>{t(f.key)}</Text>
                             </View>
@@ -121,7 +122,7 @@ export default function PaywallModal({ visible, onClose, onPurchaseSuccess }: Pr
                     {/* Satın Al butonu */}
                     {isPremium ? (
                         <View style={pw.alreadyPremiumWrap}>
-                            <Ionicons name="checkmark-circle" size={20} color="#16A34A" />
+                            <Ionicons name="checkmark-circle" size={20} color={fg("#16A34A")} />
                             <Text style={pw.alreadyPremiumText}>{t("paywall.alreadyPremium")}</Text>
                         </View>
                     ) : (
@@ -166,7 +167,7 @@ export default function PaywallModal({ visible, onClose, onPurchaseSuccess }: Pr
     );
 }
 
-const pw = StyleSheet.create({
+const pw = themed({
     overlay: {
         flex: 1,
         justifyContent: "flex-end",

@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Modal, View, Text, Pressable, StyleSheet, Animated } from "react-native";
+import { Modal, View, Text, Pressable, Animated } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { fg, themed } from "../../theme/theme";
 
 // ML Kit'in desteklediği tüm 59 dil (BCP-47 kodları)
 const LANG_DISPLAY_NAME: Record<string, string> = {
@@ -103,7 +104,7 @@ export default function LanguagePackModal() {
                 <Animated.View style={[s.card, { transform: [{ scale: scaleAnim }], opacity: opacityAnim }]}>
                     <Pressable onPress={() => { }}>
                         <View style={s.iconWrap}>
-                            <Ionicons name="language-outline" size={26} color="#2F80ED" />
+                            <Ionicons name="language-outline" size={26} color={fg("#2F80ED")} />
                         </View>
                         <Text style={s.title}>Dil Paketi</Text>
                         <Text style={s.body}>
@@ -131,7 +132,7 @@ export default function LanguagePackModal() {
     );
 }
 
-const s = StyleSheet.create({
+const s = themed({
     overlay: {
         flex: 1,
         backgroundColor: "rgba(0,0,0,0.45)",
