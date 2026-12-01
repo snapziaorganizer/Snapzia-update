@@ -145,6 +145,8 @@ export const es = {
         pinMismatch: "Los PIN no coinciden. Por favor, inténtalo de nuevo.",
         enterPin: "Ingresa el PIN para continuar",
         wrongPin: "PIN incorrecto. Por favor, inténtalo de nuevo.",
+        useBiometric: "Desbloquear con huella",
+        biometricPrompt: "Desbloquear carpeta secreta",
         folderNameExample: "Nombre de carpeta — ej. Trabajo, Viajes, Ideas",
         secretFolderNameExample: "Nombre de carpeta — ej. Privado, Notas secretas",
         addToFolder: "Añadir a carpeta",

@@ -145,6 +145,8 @@ export const ru = {
         pinMismatch: "PIN-коды не совпадают. Попробуйте ещё раз.",
         enterPin: "Введите PIN для продолжения",
         wrongPin: "Неверный PIN. Попробуйте ещё раз.",
+        useBiometric: "Открыть по отпечатку",
+        biometricPrompt: "Открыть секретную папку",
         folderNameExample: "Название папки — напр. Работа, Путешествия, Идеи",
         secretFolderNameExample: "Название папки — напр. Личное, Секретные заметки",
         addToFolder: "Добавить в папку",

@@ -145,6 +145,8 @@ export const fr = {
         pinMismatch: "Les codes PIN ne correspondent pas. Veuillez réessayer.",
         enterPin: "Entrez le code PIN pour continuer",
         wrongPin: "Code PIN incorrect. Veuillez réessayer.",
+        useBiometric: "Déverrouiller par empreinte",
+        biometricPrompt: "Déverrouiller le dossier secret",
         folderNameExample: "Nom du dossier — ex. Travail, Voyages, Idées",
         secretFolderNameExample: "Nom du dossier — ex. Privé, Notes secrètes",
         addToFolder: "Ajouter au dossier",

@@ -145,6 +145,8 @@ export const en = {
         pinMismatch: "PINs do not match. Please try again.",
         enterPin: "Enter PIN to continue",
         wrongPin: "Wrong PIN. Please try again.",
+        useBiometric: "Unlock with fingerprint",
+        biometricPrompt: "Unlock secret folder",
         folderNameExample: "Folder name — e.g. Work, Travel, Ideas",
         secretFolderNameExample: "Folder name — e.g. Private, Secret Notes",
         addToFolder: "Add to Folder",

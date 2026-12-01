@@ -6,6 +6,7 @@ import {
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import * as LocalAuthentication from "expo-local-authentication";
 
 import ScreenshotCard from "../../src/components/list/ScreenshotCard";
 import { useFolders } from "../../src/store/folders";
@@ -126,6 +127,36 @@ export default function FolderDetailScreen() {
         );
     };
 
+    // Parmak izi / Face ID: yalnız cihazda kayıtlı biyometri varsa. PIN her zaman yedek.
+    const [bioAvailable, setBioAvailable] = useState(false);
+    const tryBiometric = useCallback(async () => {
+        try {
+            const res = await LocalAuthentication.authenticateAsync({
+                promptMessage: t("folders.biometricPrompt"),
+                cancelLabel: t("common.cancel"),
+                disableDeviceFallback: true,
+            });
+            if (res.success) setUnlocked(true);
+        } catch {
+            // PIN ile devam
+        }
+    }, [t]);
+
+    const needsLock = isSecret && !unlocked;
+    React.useEffect(() => {
+        if (!needsLock) return;
+        let alive = true;
+        (async () => {
+            try {
+                const ok = (await LocalAuthentication.hasHardwareAsync()) && (await LocalAuthentication.isEnrolledAsync());
+                if (!alive || !ok) return;
+                setBioAvailable(true);
+                tryBiometric();
+            } catch {}
+        })();
+        return () => { alive = false; };
+    }, [needsLock]);
+
     // Kilit açma PIN doğrulama
     const handleLockPinSubmit = () => {
         const pin = lockPinRef.current;
@@ -228,6 +259,12 @@ export default function FolderDetailScreen() {
                         <Text style={styles.pinErrorText}>
                             {t("folders.wrongPin")}
                         </Text>)}
+
+                    {bioAvailable && (
+                        <Pressable style={styles.cancelBtn} onPress={tryBiometric}>
+                            <Text style={styles.cancelBtnText}>{t("folders.useBiometric")}</Text>
+                        </Pressable>
+                    )}
 
                     <View style={styles.pinButtons}>
                         <Pressable style={styles.cancelBtn} onPress={() => router.back()}>

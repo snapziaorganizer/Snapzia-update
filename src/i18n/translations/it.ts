@@ -145,6 +145,8 @@ export const it = {
         pinMismatch: "I PIN non corrispondono. Riprova.",
         enterPin: "Inserisci il PIN per continuare",
         wrongPin: "PIN errato. Riprova.",
+        useBiometric: "Sblocca con impronta",
+        biometricPrompt: "Sblocca la cartella segreta",
         folderNameExample: "Nome cartella — es. Lavoro, Viaggi, Idee",
         secretFolderNameExample: "Nome cartella — es. Privato, Note segrete",
         addToFolder: "Aggiungi alla cartella",

@@ -145,6 +145,8 @@ export const de = {
         pinMismatch: "PINs stimmen nicht überein. Bitte erneut versuchen.",
         enterPin: "PIN eingeben, um fortzufahren",
         wrongPin: "Falsche PIN. Bitte erneut versuchen.",
+        useBiometric: "Mit Fingerabdruck entsperren",
+        biometricPrompt: "Geheimen Ordner entsperren",
         folderNameExample: "Ordnername — z. B. Arbeit, Reise, Ideen",
         secretFolderNameExample: "Ordnername — z. B. Privat, Geheime Notizen",
         addToFolder: "Zum Ordner hinzufügen",

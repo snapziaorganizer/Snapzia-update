@@ -145,6 +145,8 @@ export const tr = {
         pinMismatch: "PIN'ler eşleşmiyor. Tekrar deneyin.",
         enterPin: "Devam etmek için PIN girin",
         wrongPin: "Yanlış PIN. Tekrar deneyin.",
+        useBiometric: "Parmak iziyle aç",
+        biometricPrompt: "Gizli klasörü aç",
         folderNameExample: "Klasör adı — örn. İş, Seyahat, Fikirler",
         secretFolderNameExample: "Klasör adı — örn. Özel, Gizli Notlar",
         addToFolder: "Klasöre Ekle",
