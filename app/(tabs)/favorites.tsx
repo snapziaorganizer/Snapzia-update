@@ -50,7 +50,9 @@ export default function FavoritesScreen() {
         useScreenshots();
     const { showUndo } = useUndo();
     const { favorites, removeFavorite, addFavorite, isFavorite } = useFavorites();
-    const { customFolders, addScreenshotToFolder, removeScreenshotFromFolder, isScreenshotInFolder } = useFolders();
+    const { customFolders, addScreenshotToFolder, removeScreenshotFromFolder, isScreenshotInFolder, secretHiddenIds } = useFolders();
+    // Gizli klasördeki görüntüler favorilerde görünmez (favori işareti saklı kalır)
+    const visibleFavorites = useMemo(() => favorites.filter((f) => !secretHiddenIds.has(f.id)), [favorites, secretHiddenIds]);
     const { showQuickAd } = useAdManager();
 
     const [size, setSize] = useState<SizeOption>("small");
@@ -152,7 +154,7 @@ export default function FavoritesScreen() {
     const filteredSorted = useMemo(() => {
         const query = q.trim().toLowerCase();
 
-        let list = favorites;
+        let list = visibleFavorites;
 
         if (query.length) {
             list = list.filter((x) => (x.title ?? "").toLowerCase().includes(query));
@@ -167,7 +169,7 @@ export default function FavoritesScreen() {
         }
 
         return sorted;
-    }, [favorites, q, sort]);
+    }, [visibleFavorites, q, sort]);
 
     const openActions = (id: string) => {
         setActiveId(id);
@@ -263,7 +265,7 @@ export default function FavoritesScreen() {
                                 <Text style={styles.headerRed}>Fav</Text>
                                 <Text style={styles.headerBlack}>orites</Text>
                             </View>
-                            {favorites.length > 0 && <Text style={styles.countLabel}>{favorites.length} items</Text>}
+                            {visibleFavorites.length > 0 && <Text style={styles.countLabel}>{visibleFavorites.length} items</Text>}
                         </View>
 
                         <View style={styles.headerActions}>
@@ -305,7 +307,7 @@ export default function FavoritesScreen() {
                         )}
                     </View>
 
-                    {favorites.length === 0 ? (
+                    {visibleFavorites.length === 0 ? (
                         <View style={styles.emptyWrap}>
                             <Ionicons name="heart-outline" size={30} color={fg("#9AA0A6")} />
                             <Text style={styles.emptyTitle}>{t("favorites.emptyTitle")}</Text>
