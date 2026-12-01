@@ -5,7 +5,7 @@
     "version": "1.0.9",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-logo.png",
@@ -13,16 +13,13 @@
       "backgroundColor": "#0F1626"
     },
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.watson098.snapzia",
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
-        "UIBackgroundModes": [
-          "fetch",
-          "remote-notification"
-        ],
-        "NSPhotoLibraryUsageDescription": "SnapZia needs access to your photo library to automatically detect new screenshots. Your photos are never uploaded to any server.",
-        "NSUserTrackingUsageDescription": "This identifier will be used to deliver personalized ads to you."
+        "NSPhotoLibraryUsageDescription": "SnapZia needs access to your photos to find, search, edit and delete your screenshots. Your photos are never uploaded to any server.",
+        "NSUserTrackingUsageDescription": "This identifier will be used to deliver personalized ads to you.",
+        "PHPhotoLibraryPreventAutomaticLimitedAccessAlert": true
       }
     },
     "android": {
@@ -54,6 +51,7 @@
       "versionCode": 22
     },
     "plugins": [
+      "./plugins/withoutIosBackgroundModes",
       "expo-router",
       "@react-native-firebase/app",
       [
@@ -67,14 +65,8 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "SnapZia needs access to your photo library to automatically detect new screenshots. Your photos are never uploaded to any server.",
+          "photosPermission": "SnapZia needs access to your photos to find, search, edit and delete your screenshots. Your photos are never uploaded to any server.",
           "isAccessMediaLocationEnabled": true
-        }
-      ],
-      [
-        "expo-background-fetch",
-        {
-          "minimumInterval": 900
         }
       ],
       [
@@ -95,13 +87,25 @@
             ]
           },
           "ios": {
-            "deploymentTarget": "16.4"
+            "deploymentTarget": "16.4",
+            "useFrameworks": "static",
+            "forceStaticLinking": [
+              "RNFBApp",
+              "RNFBAnalytics"
+            ]
           }
         }
       ],
       "@react-native-community/datetimepicker",
       "expo-tracking-transparency",
-      "rn-mlkit-ocr"
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "SnapZia uses Face ID to unlock your secret folder."
+        }
+      ],
+      "rn-mlkit-ocr",
+      "expo-font"
     ],
     "extra": {
       "router": {},
@@ -116,6 +120,10 @@
     },
     "updates": {
       "url": "https://u.expo.dev/9d1035a5-4fdb-48e2-925c-d0f118b0429b"
-    }
+    },
+    "platforms": [
+      "ios",
+      "android"
+    ]
   }
 }
