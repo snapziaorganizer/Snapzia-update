@@ -52,6 +52,7 @@ type ScreenshotsContextValue = {
     updateScreenshotCategory: (id: string, categoryKey: ScreenshotItem["categoryKey"]) => void;
     saveScreenshotLocally: (id: string) => Promise<boolean>;
     removeMultiple: (ids: string[]) => void;
+    restoreMultiple: (entries: { item: ScreenshotItem; index: number }[]) => void;
     saveMultipleLocally: (ids: string[]) => Promise<void>;
 
     duplicateGroups: ScreenshotItem[][];
@@ -165,6 +166,17 @@ export function ScreenshotsProvider({ children }: { children: React.ReactNode })
         setScreenshots((prev) => prev.filter((s) => !idSet.has(s.id)));
     };
 
+    // Toplu silmeyi geri al: ogeler eski siralarina doner
+    const restoreMultiple = (entries: { item: ScreenshotItem; index: number }[]) => {
+        setScreenshots((prev) => {
+            const next = [...prev];
+            for (const { item, index } of [...entries].sort((a, b) => a.index - b.index)) {
+                if (!next.some((s) => s.id === item.id)) next.splice(index, 0, item);
+            }
+            return next;
+        });
+    };
+
     const saveMultipleLocally = async (ids: string[]): Promise<void> => {
         for (const id of ids) {
             await saveScreenshotLocally(id);
@@ -185,6 +197,7 @@ export function ScreenshotsProvider({ children }: { children: React.ReactNode })
             updateScreenshotCategory,
             saveScreenshotLocally,
             removeMultiple,
+            restoreMultiple,
             saveMultipleLocally,
             duplicateGroups,
             duplicateCount,

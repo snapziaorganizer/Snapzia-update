@@ -8,6 +8,8 @@ export const en = {
 
     common: {
         undo: "Undo",
+        deletedCount: "{{count}} screenshot(s) deleted",
+        selectedCount: "{{count}} selected",
         deletedItem: "\"{{title}}\" deleted",
         ad: "Ad",
         itemOne: "item",

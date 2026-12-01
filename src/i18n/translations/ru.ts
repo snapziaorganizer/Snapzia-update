@@ -8,6 +8,8 @@ export const ru = {
 
     common: {
         undo: "Отменить",
+        deletedCount: "Удалено скриншотов: {{count}}",
+        selectedCount: "Выбрано: {{count}}",
         deletedItem: "«{{title}}» удалено",
         ad: "Реклама",
         itemOne: "элем.",

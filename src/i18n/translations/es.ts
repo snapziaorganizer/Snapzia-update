@@ -8,6 +8,8 @@ export const es = {
 
     common: {
         undo: "Deshacer",
+        deletedCount: "{{count}} captura(s) eliminada(s)",
+        selectedCount: "{{count}} seleccionadas",
         deletedItem: "\"{{title}}\" eliminado",
         ad: "Anuncio",
         itemOne: "elemento",

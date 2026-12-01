@@ -34,6 +34,7 @@ import { onFavoriteAdded } from "../../src/hooks/useInAppReview";
 import { resolveFileUri } from "../../src/utils/assetUri";
 import { Platform } from "react-native";
 import { fg, themed } from "../../src/theme/theme";
+import { useUndo } from "../../src/store/undo";
 
 type SizeOption = "small" | "medium" | "large";
 type SortOption = "newest" | "oldest" | "title";
@@ -44,7 +45,9 @@ export default function FavoritesScreen() {
     const insets = useSafeAreaInsets();
 
     const deleteScreenshot = useDeleteScreenshot();
-    const { updateScreenshotCategory, saveMultipleLocally, removeMultiple } = useScreenshots();
+    const { screenshots, updateScreenshotCategory, saveMultipleLocally, removeMultiple, restoreMultiple } =
+        useScreenshots();
+    const { showUndo } = useUndo();
     const { favorites, removeFavorite, addFavorite, isFavorite } = useFavorites();
     const { customFolders, addScreenshotToFolder, removeScreenshotFromFolder, isScreenshotInFolder } = useFolders();
     const { showQuickAd } = useAdManager();
@@ -108,9 +111,25 @@ export default function FavoritesScreen() {
 
     const handleBulkDelete = () => {
         const ids = [...selectedIds];
+        // Geri alma icin silinmeden onceki durum
+        const deletedFavorites = favorites.filter((f) => selectedIds.has(f.id));
+        const deletedScreenshots = screenshots
+            .map((item, index) => ({ item, index }))
+            .filter(({ item }) => selectedIds.has(item.id));
+        if (deletedFavorites.length === 0) return;
+
         ids.forEach((id) => removeFavorite(id));
         removeMultiple(ids);
         exitSelectionMode();
+
+        showUndo({
+            message: t("common.deletedCount", { count: deletedFavorites.length }),
+            durationMs: 4500,
+            onUndo: () => {
+                restoreMultiple(deletedScreenshots);
+                [...deletedFavorites].reverse().forEach(addFavorite);
+            },
+        });
         setTimeout(() => { showQuickAd(); }, 500);
     };
 
@@ -340,7 +359,7 @@ export default function FavoritesScreen() {
                     {selectionMode && (
                         <View style={[styles.bulkBar, { bottom: Math.max(16, insets.bottom + 16) }]}>
                             <View style={styles.bulkBarInner}>
-                                <Text style={styles.bulkBarCount}>{selectedIds.size} seçili</Text>
+                                <Text style={styles.bulkBarCount}>{t("common.selectedCount", { count: selectedIds.size })}</Text>
                                 <View style={styles.bulkBtnRow}>
                                     <Pressable style={styles.bulkBtn} onPress={handleBulkRemoveFavorite}>
                                         <View style={styles.bulkBtnIcon}>

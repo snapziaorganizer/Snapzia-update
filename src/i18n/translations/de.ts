@@ -8,6 +8,8 @@ export const de = {
 
     common: {
         undo: "Rückgängig",
+        deletedCount: "{{count}} Screenshot(s) gelöscht",
+        selectedCount: "{{count}} ausgewählt",
         deletedItem: "\"{{title}}\" gelöscht",
         ad: "Anzeige",
         itemOne: "Element",

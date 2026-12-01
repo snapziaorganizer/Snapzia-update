@@ -36,7 +36,7 @@ export default function HomeScreen() {
     const [query, setQuery] = useState("");
     const [activeCategoryKey, setActiveCategoryKey] = useState<CategoryKey | "all">("all");
 
-    const { screenshots, removeScreenshot, addScreenshot, updateScreenshotCategory, removeMultiple, saveMultipleLocally, duplicateCount } = useScreenshots();
+    const { screenshots, removeScreenshot, addScreenshot, updateScreenshotCategory, removeMultiple, restoreMultiple, saveMultipleLocally, duplicateCount } = useScreenshots();
     const { pending, removePending, addPending } = usePending();
     const { pendingCount } = usePending();
 
@@ -98,17 +98,39 @@ export default function HomeScreen() {
     };
 
     const handleBulkDelete = () => {
-        const ids = [...selectedIds];
-        ids.forEach((id) => {
-            const item = screenshots.find((s) => s.id === id);
-            if (item) {
-                if (isFavorite(id)) removeFavorite(id);
-                removeScreenshotFromAllFolders(id);
-                removePending(id);
-            }
+        const ids = new Set(selectedIds);
+        // Geri alma icin silinmeden onceki durum
+        const deleted = screenshots
+            .map((item, index) => ({
+                item,
+                index,
+                wasFav: isFavorite(item.id),
+                wasPending: pending.some((p) => p.id === item.id),
+                folderIds: customFolders.filter((f) => f.screenshotIds.includes(item.id)).map((f) => f.id),
+            }))
+            .filter(({ item }) => ids.has(item.id));
+        if (deleted.length === 0) return;
+
+        deleted.forEach(({ item, wasFav }) => {
+            if (wasFav) removeFavorite(item.id);
+            removeScreenshotFromAllFolders(item.id);
+            removePending(item.id);
         });
-        removeMultiple(ids);
+        removeMultiple([...ids]);
         exitSelectionMode();
+
+        showUndo({
+            message: t("common.deletedCount", { count: deleted.length }),
+            durationMs: 4500,
+            onUndo: () => {
+                restoreMultiple(deleted);
+                deleted.forEach(({ item, wasFav, wasPending, folderIds }) => {
+                    if (wasFav) addFavorite(item);
+                    if (wasPending) addPending(item);
+                    folderIds.forEach((fid) => addScreenshotToFolder(fid, item.id));
+                });
+            },
+        });
         setTimeout(() => { showQuickAd(); }, 500);
     };
 
@@ -520,7 +542,7 @@ export default function HomeScreen() {
                 {selectionMode && (
                     <View style={[styles.bulkBar, { bottom: Math.max(16, insets.bottom + 16) }]}>
                         <View style={styles.bulkBarInner}>
-                            <Text style={styles.bulkBarCount}>{selectedIds.size} seçili</Text>
+                            <Text style={styles.bulkBarCount}>{t("common.selectedCount", { count: selectedIds.size })}</Text>
                             <View style={styles.bulkBtnRow}>
                                 <Pressable style={styles.bulkBtn} onPress={handleBulkFavorite}>
                                     <View style={styles.bulkBtnIcon}>

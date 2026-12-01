@@ -8,6 +8,8 @@ export const tr = {
 
     common: {
         undo: "Geri Al",
+        deletedCount: "{{count}} görüntü silindi",
+        selectedCount: "{{count}} seçili",
         deletedItem: "\"{{title}}\" silindi",
         ad: "Reklam",
         itemOne: "öğe",
