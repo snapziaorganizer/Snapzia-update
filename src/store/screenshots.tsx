@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { File, Directory, Paths } from "expo-file-system";
 import type { ScreenshotItem } from "../data/mockScreenshots";
 import { rebaseItem, resolveFileUri } from "../utils/assetUri";
-import { findDuplicateGroups } from "../utils/findDuplicates";
+import { findDuplicateGroups, isStatusLine } from "../utils/findDuplicates";
 
 function getScreenshotsDir() {
     return new Directory(Paths.document, "screenshots");
@@ -29,7 +29,7 @@ function buildTitle(item: ScreenshotItem): string {
     const line = (item.text ?? "")
         .split("\n")
         .map((l) => l.replace(/\s+/g, " ").trim())
-        .find((l) => (l.match(/[\p{L}\p{N}]/gu) ?? []).length >= 4);
+        .find((l) => !isStatusLine(l) && (l.match(/[\p{L}\p{N}]/gu) ?? []).length >= 4);
     if (line) return line.length > 40 ? `${line.slice(0, 40).trim()}…` : line;
 
     const d = new Date(item.createdAt ?? Date.now());

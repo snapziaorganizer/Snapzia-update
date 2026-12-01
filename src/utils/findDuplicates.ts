@@ -7,14 +7,16 @@ import type { ScreenshotItem } from "../data/mockScreenshots";
 const MIN_TEXT = 10;
 const LONG_TEXT = 40;
 
-// Yalniz saat veya pil yuzdesi olan satirlar (durum cubugu) karsilastirmaya girmez
-const STATUS_LINE = /^(\d{1,2}[:.]\d{2}|%?\d{1,3}\s?%)$/;
+// Durum cubugu satirlari karsilastirmaya girmez: saat ("01:10"), OCR'in yanina ekledigi
+// 1-3 karakterlik artiklarla saat ("01:10 D"), pil yuzdesi ("%40", "40%")
+const STATUS_LINE = /^(\d{1,2}[:.]\d{2}(\s?\S{1,3})?|%?\d{1,3}\s?%)$/;
+export const isStatusLine = (line: string) => STATUS_LINE.test(line.trim());
 
 const normalizeText = (text: string | undefined) =>
     (text ?? "")
         .split("\n")
         .map((line) => line.trim())
-        .filter((line) => !STATUS_LINE.test(line))
+        .filter((line) => !isStatusLine(line))
         .join(" ")
         .replace(/\s+/g, " ")
         .trim()
