@@ -24,6 +24,7 @@ import { useReminders } from "../../src/store/useReminders";
 import { onFavoriteAdded } from "../../src/hooks/useInAppReview";
 import { resolveFileUri } from "../../src/utils/assetUri";
 import { fg, themed } from "../../src/theme/theme";
+import { animateList } from "../../src/utils/layoutAnim";
 
 const HOME_CATEGORY_KEYS: CategoryKey[] = ["shopping", "messages", "ideas", "documents", "other"];
 
@@ -111,6 +112,7 @@ export default function HomeScreen() {
             .filter(({ item }) => ids.has(item.id));
         if (deleted.length === 0) return;
 
+        animateList();
         deleted.forEach(({ item, wasFav }) => {
             if (wasFav) removeFavorite(item.id);
             removeScreenshotFromAllFolders(item.id);
@@ -123,6 +125,7 @@ export default function HomeScreen() {
             message: t("common.deletedCount", { count: deleted.length }),
             durationMs: 4500,
             onUndo: () => {
+                animateList();
                 restoreMultiple(deleted);
                 deleted.forEach(({ item, wasFav, wasPending, folderIds }) => {
                     if (wasFav) addFavorite(item);
@@ -238,6 +241,7 @@ export default function HomeScreen() {
         const folderIds = customFolders.filter((f) => f.screenshotIds.includes(item.id)).map((f) => f.id);
         const wasPending = pending.some((p) => p.id === item.id);
 
+        animateList();
         removeScreenshot(item.id);
         if (wasFav) removeFavorite(item.id);
         removePending(item.id);
@@ -247,6 +251,7 @@ export default function HomeScreen() {
             message: t("common.deletedItem", { title: item.title }),
             durationMs: 4500,
             onUndo: () => {
+                animateList();
                 addScreenshot(item);
                 if (wasFav) addFavorite(item);
                 folderIds.forEach((fid) => addScreenshotToFolder(fid, item.id));
@@ -536,8 +541,7 @@ export default function HomeScreen() {
                         contentContainerStyle={styles.listContent}
                         initialNumToRender={8}
                         windowSize={5}
-                        removeClippedSubviews
-                    />
+                                    />
                 )}
 
                 {selectionMode && (

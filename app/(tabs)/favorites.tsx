@@ -34,6 +34,7 @@ import { onFavoriteAdded } from "../../src/hooks/useInAppReview";
 import { resolveFileUri } from "../../src/utils/assetUri";
 import { Platform } from "react-native";
 import { fg, themed } from "../../src/theme/theme";
+import { animateList } from "../../src/utils/layoutAnim";
 import { useUndo } from "../../src/store/undo";
 
 type SizeOption = "small" | "medium" | "large";
@@ -99,6 +100,7 @@ export default function FavoritesScreen() {
     };
 
     const handleBulkRemoveFavorite = () => {
+        animateList();
         selectedIds.forEach((id) => removeFavorite(id));
         exitSelectionMode();
         setTimeout(() => { showQuickAd(); }, 500);
@@ -118,6 +120,7 @@ export default function FavoritesScreen() {
             .filter(({ item }) => selectedIds.has(item.id));
         if (deletedFavorites.length === 0) return;
 
+        animateList();
         ids.forEach((id) => removeFavorite(id));
         removeMultiple(ids);
         exitSelectionMode();
@@ -126,6 +129,7 @@ export default function FavoritesScreen() {
             message: t("common.deletedCount", { count: deletedFavorites.length }),
             durationMs: 4500,
             onUndo: () => {
+                animateList();
                 restoreMultiple(deletedScreenshots);
                 [...deletedFavorites].reverse().forEach(addFavorite);
             },
@@ -177,6 +181,7 @@ export default function FavoritesScreen() {
 
     const handleRemoveFromFavorites = () => {
         if (!activeItem) return;
+        animateList();
         removeFavorite(activeItem.id);
         closeActions();
     };
