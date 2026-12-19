@@ -96,6 +96,35 @@ const MAX_RETRY_DELAY_MS = 5 * 60 * 1000;
 // AdMob interstitial'ları yüklendikten ~1 saat sonra geçersiz olur; 50 dk sonrasını bayat say.
 const INTERSTITIAL_MAX_AGE_MS = 50 * 60 * 1000;
 
+// Kapanıştan sonra reklamı hemen yüklemek yerine, bir sonraki gösterim uygun olmaya
+// PRELOAD_LEAD_MS kala yükle: reklam gösterilebilecek zamana taze ve hazır yetişir,
+// gösterilemeyecek zamanlarda boşuna istek atılmaz.
+const PRELOAD_LEAD_MS = 15_000;
+let reloadTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** Büyük ya da küçük işlem sayacından hangisi önce uygun olacaksa onun zamanı (limit doluysa Infinity). */
+function nextEligibleAt(): number {
+    const big = bigAdCount >= BIG_MAX_PER_SESSION ? Infinity : bigLastShownAt + BIG_MIN_INTERVAL_MS;
+    const small = smallAdCount >= SMALL_MAX_PER_SESSION ? Infinity : smallLastShownAt + SMALL_MIN_INTERVAL_MS;
+    return Math.min(big, small);
+}
+
+function scheduleReload() {
+    if (reloadTimer) clearTimeout(reloadTimer);
+    reloadTimer = null;
+    const at = nextEligibleAt();
+    if (!Number.isFinite(at)) {
+        console.log("[AdManager] oturum limitleri doldu, yeniden yüklenmeyecek");
+        return;
+    }
+    const delay = Math.max(0, at - PRELOAD_LEAD_MS - Date.now());
+    console.log(`[AdManager] yeniden yükleme ${Math.round(delay / 1000)} sn sonra planlandı`);
+    reloadTimer = setTimeout(() => {
+        reloadTimer = null;
+        loadSharedAd();
+    }, delay);
+}
+
 function isAdFresh(): boolean {
     return isLoaded && !!sharedAd && Date.now() - loadedAt < INTERSTITIAL_MAX_AGE_MS;
 }
@@ -130,6 +159,7 @@ async function loadSharedAd() {
         console.log("[AdManager] loadSharedAd atlandı — isLoading:", isLoading, "isLoaded:", isLoaded);
         return;
     }
+    if (!Number.isFinite(nextEligibleAt())) return; // oturum limitleri doldu, gösterilemeyecek reklamı yükleme
     isLoading = true;
     console.log("[AdManager] Interstitial yükleniyor... AD_UNIT_ID:", AD_UNIT_ID);
 
@@ -164,13 +194,13 @@ async function loadSharedAd() {
     });
 
     const unsubClosed = ad.addAdEventListener(AdEventType.CLOSED, () => {
-        console.log("[AdManager] Interstitial kapatıldı, yeniden yükleniyor...");
+        console.log("[AdManager] Interstitial kapatıldı, sonraki yükleme planlanıyor...");
         clearExpireTimer();
         sharedUnsubs.forEach((u) => u());
         sharedUnsubs = [];
         isLoaded = false;
         sharedAd = null;
-        setTimeout(loadSharedAd, 1_000);
+        scheduleReload();
     });
 
     sharedUnsubs = [unsubLoaded, unsubError, unsubClosed];
@@ -343,7 +373,8 @@ export function useAdManager() {
     useEffect(() => {
         console.log("[AdManager] useEffect — isPremium:", isPremium);
         if (!isPremium) {
-            loadSharedAd();
+            // Kapanış sonrası ertelenmiş bir yükleme bekliyorsa ekran mount'u onu atlatmasın
+            if (!reloadTimer) loadSharedAd();
         } else {
             console.log("[AdManager] Premium kullanıcı — interstitial yüklenmiyor");
         }
