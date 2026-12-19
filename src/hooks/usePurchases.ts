@@ -56,6 +56,37 @@ function checkPremium(info: CustomerInfo): boolean {
     );
 }
 
+// ── Paylaşılan durum ─────────────────────────────────────────────────────────
+// usePurchases her ekranda ve her reklam kartında çağrılıyor. Her çağrı kendi başına
+// getCustomerInfo/getOfferings atmasın diye ilk sonuç paylaşılır; sonradan mount olan
+// bileşenler "yükleniyor" beklemeden bilinen durumla başlar.
+const known: { isPremium: boolean; offering: PurchasesOffering | null; ready: boolean } = {
+    isPremium: false,
+    offering: null,
+    ready: false,
+};
+let sharedInit: Promise<void> | null = null;
+
+function initSharedState(): Promise<void> {
+    if (!sharedInit) {
+        sharedInit = (async () => {
+            try {
+                const [info, offerings] = await Promise.all([
+                    Purchases.getCustomerInfo(),
+                    Purchases.getOfferings(),
+                ]);
+                known.isPremium = checkPremium(info);
+                known.offering = offerings.current ?? null;
+            } catch (e) {
+                // Sessizce geç; isPremium false kalır
+            } finally {
+                known.ready = true;
+            }
+        })();
+    }
+    return sharedInit;
+}
+
 // ── Hook ─────────────────────────────────────────────────────────────────────
 export type PurchaseState = {
     isPremium: boolean;
@@ -67,9 +98,14 @@ export type PurchaseState = {
 };
 
 export function usePurchases(): PurchaseState {
-    const [isPremium, setIsPremium] = useState(false);
-    const [isLoading, setIsLoading] = useState(true);
-    const [offering, setOffering] = useState<PurchasesOffering | null>(null);
+    const [isPremium, setIsPremiumState] = useState(known.isPremium);
+    const [isLoading, setIsLoading] = useState(!known.ready);
+    const [offering, setOffering] = useState<PurchasesOffering | null>(known.offering);
+
+    const setIsPremium = useCallback((value: boolean) => {
+        known.isPremium = value;
+        setIsPremiumState(value);
+    }, []);
 
     // Başlangıç: configure + müşteri bilgisi + offering yükle
     useEffect(() => {
@@ -81,23 +117,12 @@ export function usePurchases(): PurchaseState {
 
         let cancelled = false;
 
-        (async () => {
-            try {
-                const [info, offerings] = await Promise.all([
-                    Purchases.getCustomerInfo(),
-                    Purchases.getOfferings(),
-                ]);
-
-                if (!cancelled) {
-                    setIsPremium(checkPremium(info));
-                    setOffering(offerings.current ?? null);
-                }
-            } catch (e) {
-                // Sessizce geç; isPremium false kalır
-            } finally {
-                if (!cancelled) setIsLoading(false);
-            }
-        })();
+        initSharedState().then(() => {
+            if (cancelled) return;
+            setIsPremiumState(known.isPremium);
+            setOffering(known.offering);
+            setIsLoading(false);
+        });
 
         // Müşteri bilgisi değiştiğinde (restore, webhook vs.) güncelle
         const listener = (info: CustomerInfo) => {
@@ -133,7 +158,7 @@ export function usePurchases(): PurchaseState {
         } finally {
             setIsLoading(false);
         }
-    }, [offering]);
+    }, [offering, setIsPremium]);
 
     // Satın almaları geri yükle
     const restore = useCallback(async () => {
@@ -149,7 +174,7 @@ export function usePurchases(): PurchaseState {
         } finally {
             setIsLoading(false);
         }
-    }, []);
+    }, [setIsPremium]);
 
     // Manuel yenile
     const refresh = useCallback(async () => {
@@ -158,7 +183,7 @@ export function usePurchases(): PurchaseState {
             const info = await Purchases.getCustomerInfo();
             setIsPremium(checkPremium(info));
         } catch { }
-    }, []);
+    }, [setIsPremium]);
 
     return { isPremium, isLoading, offering, purchase, restore, refresh };
 }
