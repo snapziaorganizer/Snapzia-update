@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useTranslation } from "../../i18n/useTranslation";
 import { View, Text, Image } from "react-native";
 import {
@@ -7,12 +7,16 @@ import {
     NativeAssetType,
     NativeMediaView,
 } from "react-native-google-mobile-ads";
-import { useNativeAd } from "../../hooks/useAdManager";
+import { useNativeAd, logNativeRendered } from "../../hooks/useAdManager";
 import { themed } from "../../theme/theme";
 
 export default function NativeAdCard({ slot, visible = true }: { slot?: string; visible?: boolean }) {
     const { nativeAd } = useNativeAd(slot, visible);
     const { t } = useTranslation();
+
+    useEffect(() => {
+        if (nativeAd) logNativeRendered(slot ?? "default");
+    }, [nativeAd, slot]);
 
     if (!nativeAd) return null;
 

@@ -29,6 +29,30 @@ import {
 } from "react-native-google-mobile-ads";
 import { usePurchases } from "./usePurchases";
 
+// ── Tanı logları (yalnız __DEV__) ──
+// LOADED sayısı ile SHOWN (OPENED) sayısı karşılaştırılabilsin diye sayaçlar tutulur.
+// Native için: slot görünür oldu → istek atıldı → yüklendi → render edildi.
+const adLog = (...args: unknown[]) => {
+    if (__DEV__) console.log(...args);
+};
+const adStats = {
+    interstitial: { requested: 0, loaded: 0, error: 0, shown: 0, closed: 0 },
+    native: { visible: 0, requested: 0, loaded: 0, error: 0, rendered: 0 },
+};
+const nativeSeenVisible = new Set<string>();
+const nativeSeenRendered = new Set<string>();
+function logStats(event: string) {
+    if (__DEV__) adLog(`[AdStats] ${event} →`, JSON.stringify(adStats));
+}
+
+/** NativeAdCard reklamı ilk kez ekrana bastığında çağırır (yalnız log). */
+export function logNativeRendered(slot: string) {
+    if (nativeSeenRendered.has(slot)) return;
+    nativeSeenRendered.add(slot);
+    adStats.native.rendered++;
+    logStats(`native render edildi (${slot})`);
+}
+
 // ── Reklam Kimlikleri ──
 const AD_UNIT_ID = __DEV__
     ? TestIds.INTERSTITIAL
@@ -78,7 +102,7 @@ const adsReadyPromise = new Promise<void>((resolve) => {
 });
 
 export function notifyAdsInitialized() {
-    console.log("[AdManager] notifyAdsInitialized çağrıldı");
+    adLog("[AdManager] notifyAdsInitialized çağrıldı");
     adsInitialized = true;
     adsInitResolve?.();
 }
@@ -114,11 +138,11 @@ function scheduleReload() {
     reloadTimer = null;
     const at = nextEligibleAt();
     if (!Number.isFinite(at)) {
-        console.log("[AdManager] oturum limitleri doldu, yeniden yüklenmeyecek");
+        adLog("[AdManager] oturum limitleri doldu, yeniden yüklenmeyecek");
         return;
     }
     const delay = Math.max(0, at - PRELOAD_LEAD_MS - Date.now());
-    console.log(`[AdManager] yeniden yükleme ${Math.round(delay / 1000)} sn sonra planlandı`);
+    adLog(`[AdManager] yeniden yükleme ${Math.round(delay / 1000)} sn sonra planlandı`);
     reloadTimer = setTimeout(() => {
         reloadTimer = null;
         loadSharedAd();
@@ -138,7 +162,7 @@ function clearExpireTimer() {
 
 /** Yüklü reklamı at (bayat ya da show() hata verdi): dinleyicileri temizle, yeniden yükle. */
 function discardSharedAd(reason: string) {
-    console.log("[AdManager] Interstitial atıldı:", reason);
+    adLog("[AdManager] Interstitial atıldı:", reason);
     clearExpireTimer();
     sharedUnsubs.forEach((u) => u());
     sharedUnsubs = [];
@@ -150,25 +174,29 @@ function discardSharedAd(reason: string) {
 
 async function loadSharedAd() {
     if (!adsInitialized) {
-        console.log("[AdManager] AdMob henüz initialize olmadı, bekleniyor...");
+        adLog("[AdManager] AdMob henüz initialize olmadı, bekleniyor...");
         await adsReadyPromise;
-        console.log("[AdManager] AdMob hazır, yükleme başlıyor");
+        adLog("[AdManager] AdMob hazır, yükleme başlıyor");
     }
 
     if (isLoading || isLoaded) {
-        console.log("[AdManager] loadSharedAd atlandı — isLoading:", isLoading, "isLoaded:", isLoaded);
+        adLog("[AdManager] loadSharedAd atlandı — isLoading:", isLoading, "isLoaded:", isLoaded);
         return;
     }
     if (!Number.isFinite(nextEligibleAt())) return; // oturum limitleri doldu, gösterilemeyecek reklamı yükleme
     isLoading = true;
-    console.log("[AdManager] Interstitial yükleniyor... AD_UNIT_ID:", AD_UNIT_ID);
+    adLog("[AdManager] Interstitial yükleniyor... AD_UNIT_ID:", AD_UNIT_ID);
 
     const ad = InterstitialAd.createForAdRequest(AD_UNIT_ID, {
         requestNonPersonalizedAdsOnly: false,
     });
+    adStats.interstitial.requested++;
+    logStats("interstitial istendi");
 
     const unsubLoaded = ad.addAdEventListener(AdEventType.LOADED, () => {
-        console.log("[AdManager] ✅ Interstitial yüklendi");
+        adLog("[AdManager] ✅ Interstitial yüklendi");
+        adStats.interstitial.loaded++;
+        logStats("interstitial LOADED");
         isLoaded = true;
         isLoading = false;
         sharedAd = ad;
@@ -182,7 +210,9 @@ async function loadSharedAd() {
     });
 
     const unsubError = ad.addAdEventListener(AdEventType.ERROR, (err) => {
-        console.log("[AdManager] ❌ Interstitial hata:", JSON.stringify(err));
+        adLog("[AdManager] ❌ Interstitial hata:", JSON.stringify(err));
+        adStats.interstitial.error++;
+        logStats("interstitial ERROR");
         clearExpireTimer();
         sharedUnsubs.forEach((u) => u());
         sharedUnsubs = [];
@@ -193,8 +223,15 @@ async function loadSharedAd() {
         retryDelayMs = Math.min(retryDelayMs * 2, MAX_RETRY_DELAY_MS);
     });
 
+    const unsubOpened = ad.addAdEventListener(AdEventType.OPENED, () => {
+        adStats.interstitial.shown++;
+        logStats("interstitial SHOWN (OPENED)");
+    });
+
     const unsubClosed = ad.addAdEventListener(AdEventType.CLOSED, () => {
-        console.log("[AdManager] Interstitial kapatıldı, sonraki yükleme planlanıyor...");
+        adLog("[AdManager] Interstitial kapatıldı, sonraki yükleme planlanıyor...");
+        adStats.interstitial.closed++;
+        logStats("interstitial CLOSED");
         clearExpireTimer();
         sharedUnsubs.forEach((u) => u());
         sharedUnsubs = [];
@@ -203,12 +240,12 @@ async function loadSharedAd() {
         scheduleReload();
     });
 
-    sharedUnsubs = [unsubLoaded, unsubError, unsubClosed];
+    sharedUnsubs = [unsubLoaded, unsubError, unsubOpened, unsubClosed];
     ad.load();
 }
 
 async function tryShowAd(): Promise<boolean> {
-    console.log("[AdManager] tryShowAd — isLoaded:", isLoaded, "fresh:", isAdFresh());
+    adLog("[AdManager] tryShowAd — isLoaded:", isLoaded, "fresh:", isAdFresh());
     if (!isLoaded || !sharedAd) return false;
     if (!isAdFresh()) {
         discardSharedAd("bayat, gösterilmedi");
@@ -218,7 +255,7 @@ async function tryShowAd(): Promise<boolean> {
         await sharedAd.show();
         return true;
     } catch (err) {
-        console.log("[AdManager] ❌ show() hatası:", err);
+        adLog("[AdManager] ❌ show() hatası:", err);
         discardSharedAd("show() hata verdi");
         return false;
     }
@@ -250,17 +287,17 @@ export function showRewardedAd(onReward: () => void): Promise<boolean> {
         };
 
         const unsubEarned = ad.addAdEventListener(RewardedAdEventType.EARNED_REWARD, () => {
-            console.log("[RewardedAd] ✅ Ödül kazanıldı");
+            adLog("[RewardedAd] ✅ Ödül kazanıldı");
             rewarded = true;
             onReward();
         });
 
         const unsubLoaded = ad.addAdEventListener(RewardedAdEventType.LOADED, async () => {
-            console.log("[RewardedAd] Yüklendi, gösteriliyor...");
+            adLog("[RewardedAd] Yüklendi, gösteriliyor...");
             try {
                 await ad.show();
             } catch (e) {
-                console.log("[RewardedAd] ❌ show hatası:", e);
+                adLog("[RewardedAd] ❌ show hatası:", e);
                 unsubEarned();
                 unsubLoaded();
                 unsubError();
@@ -269,7 +306,7 @@ export function showRewardedAd(onReward: () => void): Promise<boolean> {
         });
 
         const unsubError = ad.addAdEventListener(AdEventType.ERROR, (e) => {
-            console.log("[RewardedAd] ❌ Yükleme hatası:", e);
+            adLog("[RewardedAd] ❌ Yükleme hatası:", e);
             unsubEarned();
             unsubLoaded();
             unsubError();
@@ -277,7 +314,7 @@ export function showRewardedAd(onReward: () => void): Promise<boolean> {
         });
 
         const unsubClosed = ad.addAdEventListener(AdEventType.CLOSED, () => {
-            console.log("[RewardedAd] Kapatıldı, ödül:", rewarded);
+            adLog("[RewardedAd] Kapatıldı, ödül:", rewarded);
             unsubEarned();
             unsubLoaded();
             unsubError();
@@ -319,23 +356,29 @@ function requestNativeAd(slot: string): Promise<NativeAd | null> {
     if (pending) return pending;
 
     if (nativeRequestCount >= NATIVE_MAX_REQUESTS_PER_SESSION) {
-        console.log("[NativeAd] oturum istek sınırı doldu, istek atılmadı:", slot);
+        adLog("[NativeAd] oturum istek sınırı doldu, istek atılmadı:", slot);
         return Promise.resolve(null);
     }
     nativeRequestCount++;
+    adStats.native.requested++;
+    logStats(`native istendi (${slot})`);
 
     const request = (async (): Promise<NativeAd | null> => {
         if (!adsInitialized) await adsReadyPromise;
-        console.log("[NativeAd] Yükleniyor... slot:", slot, "NATIVE_AD_UNIT_ID:", NATIVE_AD_UNIT_ID);
+        adLog("[NativeAd] Yükleniyor... slot:", slot, "NATIVE_AD_UNIT_ID:", NATIVE_AD_UNIT_ID);
         try {
             const ad = await NativeAd.createForAdRequest(NATIVE_AD_UNIT_ID, {
                 requestNonPersonalizedAdsOnly: false,
             });
-            console.log("[NativeAd] ✅ Native ad yüklendi, slot:", slot);
+            adLog("[NativeAd] ✅ Native ad yüklendi, slot:", slot);
+            adStats.native.loaded++;
+            logStats(`native LOADED (${slot})`);
             nativeAdCache.set(slot, { ad, at: Date.now() });
             return ad;
         } catch (err) {
-            console.log("[NativeAd] ❌ Native ad yüklenemedi:", slot, JSON.stringify(err));
+            adLog("[NativeAd] ❌ Native ad yüklenemedi:", slot, JSON.stringify(err));
+            adStats.native.error++;
+            logStats(`native ERROR (${slot})`);
             return null;
         } finally {
             nativeInFlight.delete(slot);
@@ -357,6 +400,11 @@ export function useNativeAd(slot: string = "default", visible: boolean = true) {
     useEffect(() => {
         // Premium durumu netleşmeden (RevenueCat yüklenirken isPremium geçici false) istek atma
         if (isLoading || isPremium || !visible) return;
+        if (!nativeSeenVisible.has(slot)) {
+            nativeSeenVisible.add(slot);
+            adStats.native.visible++;
+            logStats(`native slot görünür oldu (${slot})`);
+        }
 
         let cancelled = false;
         requestNativeAd(slot).then((ad) => {
@@ -372,36 +420,36 @@ export function useAdManager() {
     const { isPremium, isLoading } = usePurchases();
 
     useEffect(() => {
-        console.log("[AdManager] useEffect — isPremium:", isPremium, "isLoading:", isLoading);
+        adLog("[AdManager] useEffect — isPremium:", isPremium, "isLoading:", isLoading);
         // Premium durumu netleşmeden interstitial yükleme (premium kullanıcıya boşuna istek gitmesin)
         if (isLoading) return;
         if (!isPremium) {
             // Kapanış sonrası ertelenmiş bir yükleme bekliyorsa ekran mount'u onu atlatmasın
             if (!reloadTimer) loadSharedAd();
         } else {
-            console.log("[AdManager] Premium kullanıcı — interstitial yüklenmiyor");
+            adLog("[AdManager] Premium kullanıcı — interstitial yüklenmiyor");
         }
     }, [isPremium, isLoading]);
 
     /** BÜYÜK İŞLEM — Manuel tarama, toplu ekleme/silme */
     const showInterstitialAd = useCallback(async (): Promise<boolean> => {
-        if (isPremium || isLoading) { console.log("[AdManager] showInterstitialAd: premium/yükleniyor, atlandı"); return false; }
+        if (isPremium || isLoading) { adLog("[AdManager] showInterstitialAd: premium/yükleniyor, atlandı"); return false; }
         const now = Date.now();
-        if (bigAdCount >= BIG_MAX_PER_SESSION) { console.log("[AdManager] showInterstitialAd: max session aşıldı"); return false; }
+        if (bigAdCount >= BIG_MAX_PER_SESSION) { adLog("[AdManager] showInterstitialAd: max session aşıldı"); return false; }
         if (now - bigLastShownAt < BIG_MIN_INTERVAL_MS) {
             const kalan = Math.round((BIG_MIN_INTERVAL_MS - (now - bigLastShownAt)) / 1000);
-            console.log(`[AdManager] showInterstitialAd: interval bekliyor, ${kalan}sn kaldı`);
+            adLog(`[AdManager] showInterstitialAd: interval bekliyor, ${kalan}sn kaldı`);
             return false;
         }
         const shown = await tryShowAd();
         if (shown) { bigAdCount++; bigLastShownAt = now; }
-        console.log("[AdManager] showInterstitialAd sonuç:", shown);
+        adLog("[AdManager] showInterstitialAd sonuç:", shown);
         return shown;
     }, [isPremium, isLoading]);
 
     /** KÜÇÜK İŞLEM — Favori, kategori, tek ss */
     const showQuickAd = useCallback(async (): Promise<boolean> => {
-        if (isPremium || isLoading) { console.log("[AdManager] showQuickAd: premium/yükleniyor, atlandı"); return false; }
+        if (isPremium || isLoading) { adLog("[AdManager] showQuickAd: premium/yükleniyor, atlandı"); return false; }
 
         // Reklam hazır (ve bayat) değilse sayacı harcama
         if (!isAdFresh()) return false;
@@ -409,20 +457,20 @@ export function useAdManager() {
         // Her çağrıda değil, her N'inci "küçük işlem"de bir dene
         quickActionCounter++;
         if (quickActionCounter % QUICK_ACTION_THRESHOLD !== 0) {
-            console.log(`[AdManager] showQuickAd: sayaç ${quickActionCounter}/${QUICK_ACTION_THRESHOLD}, atlandı`);
+            adLog(`[AdManager] showQuickAd: sayaç ${quickActionCounter}/${QUICK_ACTION_THRESHOLD}, atlandı`);
             return false;
         }
 
         const now = Date.now();
-        if (smallAdCount >= SMALL_MAX_PER_SESSION) { console.log("[AdManager] showQuickAd: max session aşıldı"); return false; }
+        if (smallAdCount >= SMALL_MAX_PER_SESSION) { adLog("[AdManager] showQuickAd: max session aşıldı"); return false; }
         if (now - smallLastShownAt < SMALL_MIN_INTERVAL_MS) {
             const kalan = Math.round((SMALL_MIN_INTERVAL_MS - (now - smallLastShownAt)) / 1000);
-            console.log(`[AdManager] showQuickAd: interval bekliyor, ${kalan}sn kaldı`);
+            adLog(`[AdManager] showQuickAd: interval bekliyor, ${kalan}sn kaldı`);
             return false;
         }
         const shown = await tryShowAd();
         if (shown) { smallAdCount++; smallLastShownAt = now; }
-        console.log("[AdManager] showQuickAd sonuç:", shown);
+        adLog("[AdManager] showQuickAd sonuç:", shown);
         return shown;
     }, [isPremium, isLoading]);
 
