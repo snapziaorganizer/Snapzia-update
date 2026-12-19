@@ -7,6 +7,7 @@ import { Ionicons } from "@expo/vector-icons";
 import CategoryChip from "../../src/components/ui/CategoryChip";
 import ScreenshotCard from "../../src/components/list/ScreenshotCard";
 import NativeAdCard from "../../src/components/list/NativeAdCard";
+import { useVisibleAdKeys } from "../../src/hooks/useVisibleAdKeys";
 import { injectAds } from "../../src/utils/injectAds";
 import ItemActionsSheet from "../../src/components/ui/ItemActionsSheet";
 import ItemOrganizeSheet, { type CategoryKey as OrganizeCategoryKey } from "../../src/components/ui/ItemOrganizeSheet";
@@ -54,6 +55,7 @@ export default function HomeScreen() {
     } = useFolders();
 
     const { showQuickAd } = useAdManager();
+    const { visibleAdKeys, onViewableItemsChanged, viewabilityConfig } = useVisibleAdKeys();
     const { reminders } = useReminders();
     const activeReminderCount = reminders.filter((r) => !r.completedAt && r.dueDate > Date.now()).length;
     const [actionsVisible, setActionsVisible] = useState(false);
@@ -512,7 +514,7 @@ export default function HomeScreen() {
                         data={listData}
                         keyExtractor={(item) => item.key}
                         renderItem={({ item }) => {
-                            if (item.type === "ad") return <NativeAdCard slot={item.key} />;
+                            if (item.type === "ad") return <NativeAdCard slot={`home_${item.key}`} visible={visibleAdKeys.has(item.key)} />;
                             return (
                                 <View style={{ flexDirection: "row" }}>
                                     {item.items.map((ss) => (
@@ -545,8 +547,10 @@ export default function HomeScreen() {
                         }}
                         showsVerticalScrollIndicator={false}
                         contentContainerStyle={styles.listContent}
-                        initialNumToRender={8}
-                        windowSize={5}
+                        initialNumToRender={4}
+                        windowSize={3}
+                        onViewableItemsChanged={onViewableItemsChanged}
+                        viewabilityConfig={viewabilityConfig}
                                     />
                 )}
 

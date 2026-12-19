@@ -16,6 +16,7 @@ import { useReminders } from "../src/store/useReminders";
 import { useFolders } from "../src/store/folders";
 import { useTranslation } from "../src/i18n/useTranslation";
 import NativeAdCard from "../src/components/list/NativeAdCard";
+import { useVisibleAdKeys } from "../src/hooks/useVisibleAdKeys";
 import { injectAds } from "../src/utils/injectAds";
 import type { ReminderItem } from "../src/store/reminderStore";
 import AssetImage from "../src/components/ui/AssetImage";
@@ -73,13 +74,18 @@ export default function RemindersScreen() {
     const currentList = isHistory ? historyList : activeList;
 
     // numColumns=1, adEveryNRows=3 → her 3 reminder'dan sonra native ad (premium'da reklam yok)
+    // Aktif/geçmiş sekmelerinin reklam anahtarları karışmasın (görünürlük ve slot sekmeye özel)
     const listWithAds = useMemo(
-        () => injectAds(currentList, 1, isPremium ? 0 : 3),
-        [currentList, isPremium]
+        () =>
+            injectAds(currentList, 1, isPremium ? 0 : 3).map((r) =>
+                r.type === "ad" ? { ...r, key: `${isHistory ? "h" : "a"}_${r.key}` } : r
+            ),
+        [currentList, isPremium, isHistory]
     );
+    const { visibleAdKeys, onViewableItemsChanged, viewabilityConfig } = useVisibleAdKeys();
 
     const renderItem = ({ item }: { item: any }) => {
-        if (item.type === "ad") return <NativeAdCard />;
+        if (item.type === "ad") return <NativeAdCard slot={`rem_${item.key}`} visible={visibleAdKeys.has(item.key)} />;
 
         const reminder: ReminderItem = item.items[0];
         if (!reminder) return null;
@@ -200,6 +206,8 @@ export default function RemindersScreen() {
                 <FlatList
                     data={listWithAds}
                     keyExtractor={(item) => item.key}
+                    onViewableItemsChanged={onViewableItemsChanged}
+                    viewabilityConfig={viewabilityConfig}
                     renderItem={renderItem}
                     contentContainerStyle={{
                         paddingHorizontal: 16,

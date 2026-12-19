@@ -10,8 +10,8 @@ import {
 import { useNativeAd } from "../../hooks/useAdManager";
 import { themed } from "../../theme/theme";
 
-export default function NativeAdCard({ slot }: { slot?: string }) {
-    const { nativeAd } = useNativeAd(slot);
+export default function NativeAdCard({ slot, visible = true }: { slot?: string; visible?: boolean }) {
+    const { nativeAd } = useNativeAd(slot, visible);
     const { t } = useTranslation();
 
     if (!nativeAd) return null;

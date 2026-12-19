@@ -231,50 +231,64 @@ function getCachedNativeAd(slot: string): NativeAd | null {
     return hit.ad;
 }
 
-export function useNativeAd(slot: string = "default") {
+// Oturum başına en fazla bu kadar native reklam isteği atılır (görünür slot sayısı kadar).
+const NATIVE_MAX_REQUESTS_PER_SESSION = 10;
+let nativeRequestCount = 0;
+// Aynı slot için eşzamanlı tekrar isteği engellenir: ikinci çağıran mevcut isteği bekler.
+const nativeInFlight = new Map<string, Promise<NativeAd | null>>();
+
+function requestNativeAd(slot: string): Promise<NativeAd | null> {
+    const cached = getCachedNativeAd(slot);
+    if (cached) return Promise.resolve(cached);
+
+    const pending = nativeInFlight.get(slot);
+    if (pending) return pending;
+
+    if (nativeRequestCount >= NATIVE_MAX_REQUESTS_PER_SESSION) {
+        console.log("[NativeAd] oturum istek sınırı doldu, istek atılmadı:", slot);
+        return Promise.resolve(null);
+    }
+    nativeRequestCount++;
+
+    const request = (async (): Promise<NativeAd | null> => {
+        if (!adsInitialized) await adsReadyPromise;
+        console.log("[NativeAd] Yükleniyor... slot:", slot, "NATIVE_AD_UNIT_ID:", NATIVE_AD_UNIT_ID);
+        try {
+            const ad = await NativeAd.createForAdRequest(NATIVE_AD_UNIT_ID, {
+                requestNonPersonalizedAdsOnly: false,
+            });
+            console.log("[NativeAd] ✅ Native ad yüklendi, slot:", slot);
+            nativeAdCache.set(slot, { ad, at: Date.now() });
+            return ad;
+        } catch (err) {
+            console.log("[NativeAd] ❌ Native ad yüklenemedi:", slot, JSON.stringify(err));
+            return null;
+        } finally {
+            nativeInFlight.delete(slot);
+        }
+    })();
+
+    nativeInFlight.set(slot, request);
+    return request;
+}
+
+/**
+ * @param slot     Reklam yuvası anahtarı (ekran + satır anahtarı; iki yerde aynı slot kullanılmaz)
+ * @param visible  false iken istek atılmaz. Yalnızca ekrana gelen slot için istek gider.
+ */
+export function useNativeAd(slot: string = "default", visible: boolean = true) {
     const { isPremium } = usePurchases();
     const [nativeAd, setNativeAd] = useState<NativeAd | null>(() => getCachedNativeAd(slot));
 
     useEffect(() => {
-        console.log("[NativeAd] isPremium:", isPremium);
-        if (isPremium) {
-            console.log("[NativeAd] Premium kullanıcı — native ad yüklenmiyor");
-            return;
-        }
-
-        const cached = getCachedNativeAd(slot);
-        if (cached) {
-            setNativeAd(cached);
-            return;
-        }
+        if (isPremium || !visible) return;
 
         let cancelled = false;
-
-        const load = async () => {
-            if (!adsInitialized) {
-                console.log("[NativeAd] AdMob henüz initialize olmadı, bekleniyor...");
-                await adsReadyPromise;
-                console.log("[NativeAd] AdMob hazır, native ad yükleniyor");
-            }
-            if (cancelled) return;
-            console.log("[NativeAd] Yükleniyor... NATIVE_AD_UNIT_ID:", NATIVE_AD_UNIT_ID);
-            NativeAd.createForAdRequest(NATIVE_AD_UNIT_ID, {
-                requestNonPersonalizedAdsOnly: false,
-            })
-                .then((ad) => {
-                    console.log("[NativeAd] ✅ Native ad yüklendi");
-                    nativeAdCache.set(slot, { ad, at: Date.now() });
-                    if (!cancelled) setNativeAd(ad);
-                })
-                .catch((err) => {
-                    console.log("[NativeAd] ❌ Native ad yüklenemedi:", JSON.stringify(err));
-                    if (!cancelled) setNativeAd(null);
-                });
-        };
-
-        load();
+        requestNativeAd(slot).then((ad) => {
+            if (!cancelled && ad) setNativeAd(ad);
+        });
         return () => { cancelled = true; };
-    }, [isPremium, slot]);
+    }, [isPremium, slot, visible]);
 
     return { nativeAd };
 }

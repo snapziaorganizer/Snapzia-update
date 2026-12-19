@@ -19,6 +19,7 @@ import { useMemo, useState, useRef, useEffect } from "react";
 
 import ScreenshotCard from "../../src/components/list/ScreenshotCard";
 import NativeAdCard from "../../src/components/list/NativeAdCard";
+import { useVisibleAdKeys } from "../../src/hooks/useVisibleAdKeys";
 import { injectAds } from "../../src/utils/injectAds";
 import ItemActionsSheet from "../../src/components/ui/ItemActionsSheet";
 import ItemOrganizeSheet, { type CategoryKey as OrganizeCategoryKey } from "../../src/components/ui/ItemOrganizeSheet";
@@ -54,6 +55,7 @@ export default function FavoritesScreen() {
     // Gizli klasördeki görüntüler favorilerde görünmez (favori işareti saklı kalır)
     const visibleFavorites = useMemo(() => favorites.filter((f) => !secretHiddenIds.has(f.id)), [favorites, secretHiddenIds]);
     const { showQuickAd } = useAdManager();
+    const { visibleAdKeys, onViewableItemsChanged, viewabilityConfig } = useVisibleAdKeys();
 
     const [size, setSize] = useState<SizeOption>("small");
     const [sizeModalVisible, setSizeModalVisible] = useState(false);
@@ -327,8 +329,10 @@ export default function FavoritesScreen() {
                             key={`${size}-${numColumns}-${sort}`}
                             data={injectAds(filteredSorted, numColumns)}
                             keyExtractor={(item) => item.key}
+                            onViewableItemsChanged={onViewableItemsChanged}
+                            viewabilityConfig={viewabilityConfig}
                             renderItem={({ item }) => {
-                                if (item.type === "ad") return <NativeAdCard />;
+                                if (item.type === "ad") return <NativeAdCard slot={`fav_${item.key}`} visible={visibleAdKeys.has(item.key)} />;
                                 return (
                                     <View style={{ flexDirection: "row" }}>
                                         {item.items.map((ss) => (

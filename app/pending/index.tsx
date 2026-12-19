@@ -17,6 +17,7 @@ import { useRef, useState, useCallback, useEffect } from "react";
 
 import ScreenshotCard from "../../src/components/list/ScreenshotCard";
 import NativeAdCard from "../../src/components/list/NativeAdCard";
+import { useVisibleAdKeys } from "../../src/hooks/useVisibleAdKeys";
 import { injectAds } from "../../src/utils/injectAds";
 import { usePending } from "../../src/store/pending";
 import { useScreenshots } from "../../src/store/screenshots";
@@ -273,6 +274,7 @@ export default function PendingScreen() {
 
     const { pending, clearPending, removePending, addPending } = usePending();
     const { showInterstitialAd, showQuickAd } = useAdManager();
+    const { visibleAdKeys, onViewableItemsChanged, viewabilityConfig } = useVisibleAdKeys();
     const { addScreenshot } = useScreenshots();
     const { showUndo } = useUndo();
 
@@ -363,8 +365,10 @@ export default function PendingScreen() {
                         <FlatList
                             data={injectAds(pending, 2)}
                             keyExtractor={(item) => item.key}
+                            onViewableItemsChanged={onViewableItemsChanged}
+                            viewabilityConfig={viewabilityConfig}
                             renderItem={({ item }) => {
-                                if (item.type === "ad") return <NativeAdCard />;
+                                if (item.type === "ad") return <NativeAdCard slot={`pending_${item.key}`} visible={visibleAdKeys.has(item.key)} />;
                                 return (
                                     <View style={styles.row}>
                                         {item.items.map((ss) => (
