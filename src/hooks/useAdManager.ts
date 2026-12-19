@@ -87,8 +87,37 @@ export function notifyAdsInitialized() {
 let sharedAd: InterstitialAd | null = null;
 let isLoaded = false;
 let isLoading = false;
+let loadedAt = 0;
+let sharedUnsubs: Array<() => void> = [];
+let expireTimer: ReturnType<typeof setTimeout> | null = null;
 let retryDelayMs = 30_000; // no-fill durumunda üstel artar, max 5 dk
 const MAX_RETRY_DELAY_MS = 5 * 60 * 1000;
+
+// AdMob interstitial'ları yüklendikten ~1 saat sonra geçersiz olur; 50 dk sonrasını bayat say.
+const INTERSTITIAL_MAX_AGE_MS = 50 * 60 * 1000;
+
+function isAdFresh(): boolean {
+    return isLoaded && !!sharedAd && Date.now() - loadedAt < INTERSTITIAL_MAX_AGE_MS;
+}
+
+function clearExpireTimer() {
+    if (expireTimer) {
+        clearTimeout(expireTimer);
+        expireTimer = null;
+    }
+}
+
+/** Yüklü reklamı at (bayat ya da show() hata verdi): dinleyicileri temizle, yeniden yükle. */
+function discardSharedAd(reason: string) {
+    console.log("[AdManager] Interstitial atıldı:", reason);
+    clearExpireTimer();
+    sharedUnsubs.forEach((u) => u());
+    sharedUnsubs = [];
+    isLoaded = false;
+    isLoading = false;
+    sharedAd = null;
+    loadSharedAd();
+}
 
 async function loadSharedAd() {
     if (!adsInitialized) {
@@ -113,11 +142,20 @@ async function loadSharedAd() {
         isLoaded = true;
         isLoading = false;
         sharedAd = ad;
+        loadedAt = Date.now();
         retryDelayMs = 30_000;
+        // Hiç gösterilmezse 50 dk sonra bayatlamadan yenile
+        clearExpireTimer();
+        expireTimer = setTimeout(() => {
+            if (sharedAd === ad) discardSharedAd("bayatladı (zamanlayıcı)");
+        }, INTERSTITIAL_MAX_AGE_MS);
     });
 
     const unsubError = ad.addAdEventListener(AdEventType.ERROR, (err) => {
         console.log("[AdManager] ❌ Interstitial hata:", JSON.stringify(err));
+        clearExpireTimer();
+        sharedUnsubs.forEach((u) => u());
+        sharedUnsubs = [];
         isLoaded = false;
         isLoading = false;
         sharedAd = null;
@@ -127,25 +165,31 @@ async function loadSharedAd() {
 
     const unsubClosed = ad.addAdEventListener(AdEventType.CLOSED, () => {
         console.log("[AdManager] Interstitial kapatıldı, yeniden yükleniyor...");
+        clearExpireTimer();
+        sharedUnsubs.forEach((u) => u());
+        sharedUnsubs = [];
         isLoaded = false;
         sharedAd = null;
-        unsubLoaded();
-        unsubError();
-        unsubClosed();
         setTimeout(loadSharedAd, 1_000);
     });
 
+    sharedUnsubs = [unsubLoaded, unsubError, unsubClosed];
     ad.load();
 }
 
 async function tryShowAd(): Promise<boolean> {
-    console.log("[AdManager] tryShowAd — isLoaded:", isLoaded, "sharedAd:", !!sharedAd);
+    console.log("[AdManager] tryShowAd — isLoaded:", isLoaded, "fresh:", isAdFresh());
     if (!isLoaded || !sharedAd) return false;
+    if (!isAdFresh()) {
+        discardSharedAd("bayat, gösterilmedi");
+        return false;
+    }
     try {
         await sharedAd.show();
         return true;
     } catch (err) {
         console.log("[AdManager] ❌ show() hatası:", err);
+        discardSharedAd("show() hata verdi");
         return false;
     }
 }
@@ -325,8 +369,8 @@ export function useAdManager() {
     const showQuickAd = useCallback(async (): Promise<boolean> => {
         if (isPremium) { console.log("[AdManager] showQuickAd: premium, atlandı"); return false; }
 
-        // Reklam hazır değilse sayacı harcama
-        if (!isLoaded) return false;
+        // Reklam hazır (ve bayat) değilse sayacı harcama
+        if (!isAdFresh()) return false;
 
         // Her çağrıda değil, her N'inci "küçük işlem"de bir dene
         quickActionCounter++;
@@ -351,13 +395,13 @@ export function useAdManager() {
     const canShowInterstitial = useCallback((): boolean => {
         if (isPremium) return false;
         const now = Date.now();
-        return isLoaded && bigAdCount < BIG_MAX_PER_SESSION && now - bigLastShownAt >= BIG_MIN_INTERVAL_MS;
+        return isAdFresh() && bigAdCount < BIG_MAX_PER_SESSION && now - bigLastShownAt >= BIG_MIN_INTERVAL_MS;
     }, [isPremium]);
 
     const canShowQuick = useCallback((): boolean => {
         if (isPremium) return false;
         const now = Date.now();
-        return isLoaded && smallAdCount < SMALL_MAX_PER_SESSION && now - smallLastShownAt >= SMALL_MIN_INTERVAL_MS;
+        return isAdFresh() && smallAdCount < SMALL_MAX_PER_SESSION && now - smallLastShownAt >= SMALL_MIN_INTERVAL_MS;
     }, [isPremium]);
 
     return { showInterstitialAd, showQuickAd, canShowInterstitial, canShowQuick };
