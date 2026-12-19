@@ -351,38 +351,41 @@ function requestNativeAd(slot: string): Promise<NativeAd | null> {
  * @param visible  false iken istek atılmaz. Yalnızca ekrana gelen slot için istek gider.
  */
 export function useNativeAd(slot: string = "default", visible: boolean = true) {
-    const { isPremium } = usePurchases();
+    const { isPremium, isLoading } = usePurchases();
     const [nativeAd, setNativeAd] = useState<NativeAd | null>(() => getCachedNativeAd(slot));
 
     useEffect(() => {
-        if (isPremium || !visible) return;
+        // Premium durumu netleşmeden (RevenueCat yüklenirken isPremium geçici false) istek atma
+        if (isLoading || isPremium || !visible) return;
 
         let cancelled = false;
         requestNativeAd(slot).then((ad) => {
             if (!cancelled && ad) setNativeAd(ad);
         });
         return () => { cancelled = true; };
-    }, [isPremium, slot, visible]);
+    }, [isPremium, isLoading, slot, visible]);
 
     return { nativeAd };
 }
 
 export function useAdManager() {
-    const { isPremium } = usePurchases();
+    const { isPremium, isLoading } = usePurchases();
 
     useEffect(() => {
-        console.log("[AdManager] useEffect — isPremium:", isPremium);
+        console.log("[AdManager] useEffect — isPremium:", isPremium, "isLoading:", isLoading);
+        // Premium durumu netleşmeden interstitial yükleme (premium kullanıcıya boşuna istek gitmesin)
+        if (isLoading) return;
         if (!isPremium) {
             // Kapanış sonrası ertelenmiş bir yükleme bekliyorsa ekran mount'u onu atlatmasın
             if (!reloadTimer) loadSharedAd();
         } else {
             console.log("[AdManager] Premium kullanıcı — interstitial yüklenmiyor");
         }
-    }, [isPremium]);
+    }, [isPremium, isLoading]);
 
     /** BÜYÜK İŞLEM — Manuel tarama, toplu ekleme/silme */
     const showInterstitialAd = useCallback(async (): Promise<boolean> => {
-        if (isPremium) { console.log("[AdManager] showInterstitialAd: premium, atlandı"); return false; }
+        if (isPremium || isLoading) { console.log("[AdManager] showInterstitialAd: premium/yükleniyor, atlandı"); return false; }
         const now = Date.now();
         if (bigAdCount >= BIG_MAX_PER_SESSION) { console.log("[AdManager] showInterstitialAd: max session aşıldı"); return false; }
         if (now - bigLastShownAt < BIG_MIN_INTERVAL_MS) {
@@ -394,11 +397,11 @@ export function useAdManager() {
         if (shown) { bigAdCount++; bigLastShownAt = now; }
         console.log("[AdManager] showInterstitialAd sonuç:", shown);
         return shown;
-    }, [isPremium]);
+    }, [isPremium, isLoading]);
 
     /** KÜÇÜK İŞLEM — Favori, kategori, tek ss */
     const showQuickAd = useCallback(async (): Promise<boolean> => {
-        if (isPremium) { console.log("[AdManager] showQuickAd: premium, atlandı"); return false; }
+        if (isPremium || isLoading) { console.log("[AdManager] showQuickAd: premium/yükleniyor, atlandı"); return false; }
 
         // Reklam hazır (ve bayat) değilse sayacı harcama
         if (!isAdFresh()) return false;
@@ -421,19 +424,19 @@ export function useAdManager() {
         if (shown) { smallAdCount++; smallLastShownAt = now; }
         console.log("[AdManager] showQuickAd sonuç:", shown);
         return shown;
-    }, [isPremium]);
+    }, [isPremium, isLoading]);
 
     const canShowInterstitial = useCallback((): boolean => {
-        if (isPremium) return false;
+        if (isPremium || isLoading) return false;
         const now = Date.now();
         return isAdFresh() && bigAdCount < BIG_MAX_PER_SESSION && now - bigLastShownAt >= BIG_MIN_INTERVAL_MS;
-    }, [isPremium]);
+    }, [isPremium, isLoading]);
 
     const canShowQuick = useCallback((): boolean => {
-        if (isPremium) return false;
+        if (isPremium || isLoading) return false;
         const now = Date.now();
         return isAdFresh() && smallAdCount < SMALL_MAX_PER_SESSION && now - smallLastShownAt >= SMALL_MIN_INTERVAL_MS;
-    }, [isPremium]);
+    }, [isPremium, isLoading]);
 
     return { showInterstitialAd, showQuickAd, canShowInterstitial, canShowQuick };
 }
