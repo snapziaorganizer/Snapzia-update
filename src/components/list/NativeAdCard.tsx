@@ -18,7 +18,9 @@ export default function NativeAdCard({ slot, visible = true }: { slot?: string; 
         if (nativeAd) logNativeRendered(slot ?? "default");
     }, [nativeAd, slot]);
 
-    if (!nativeAd) return null;
+    // Reklam gelene kadar 1px'lik yer tutucu: yüksekliği sıfır olan satırı FlatList "görünür"
+    // saymaz (0/0), o zaman reklam hiç istenmez. Premium'da da 1px zararsızdır.
+    if (!nativeAd) return <View style={{ height: 1 }} />;
 
     return (
         <NativeAdView nativeAd={nativeAd} style={styles.container}>
