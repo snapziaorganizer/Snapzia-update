@@ -1,4 +1,5 @@
-import { View, TextInput, FlatList, Text, Pressable, Share, Alert, Modal, Animated, BackHandler, Platform } from "react-native";
+import { View, TextInput, FlatList, Text, Pressable, Share, Alert, Modal, Animated, BackHandler, Platform, ActivityIndicator } from "react-native";
+import * as ImagePicker from "expo-image-picker";
 import React, { useMemo, useState, useEffect, useRef } from "react";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -19,6 +20,7 @@ import { useFavorites } from "../../src/store/favorites";
 import { useFolders } from "../../src/store/folders";
 import { useTranslation } from "../../src/i18n/useTranslation";
 import { useUndo } from "../../src/store/undo";
+import { importPickedImages } from "../../src/utils/importPickedImages";
 import type { CategoryKey } from "../../src/data/mockScreenshots";
 import { useAdManager } from "../../src/hooks/useAdManager";
 import { useVisibleDuplicates } from "../../src/hooks/useVisibleDuplicates";
@@ -58,6 +60,44 @@ export default function HomeScreen() {
     const { visibleAdKeys, onViewableItemsChanged, viewabilityConfig } = useVisibleAdKeys();
     const { reminders } = useReminders();
     const activeReminderCount = reminders.filter((r) => !r.completedAt && r.dueDate > Date.now()).length;
+    const [importing, setImporting] = useState(false);
+
+    // Galeriden elle ekle: sistem fotoğraf seçicisi (ek izin gerektirmez), çoklu seçim
+    const handleAddFromGallery = async () => {
+        if (importing) return;
+        try {
+            const res = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ["images"],
+                allowsMultipleSelection: true,
+                selectionLimit: 20,
+                quality: 1,
+            });
+            if (res.canceled || res.assets.length === 0) return;
+
+            setImporting(true);
+            const items = await importPickedImages(res.assets);
+            setImporting(false);
+
+            if (items.length === 0) {
+                Alert.alert(t("home.importFailed"));
+                return;
+            }
+            animateList();
+            [...items].reverse().forEach((item) => addScreenshot(item));
+            const ids = items.map((i) => i.id);
+            showUndo({
+                message: t("home.importedCount", { count: items.length }),
+                onUndo: () => {
+                    animateList();
+                    removeMultiple(ids);
+                },
+            });
+        } catch {
+            setImporting(false);
+            Alert.alert(t("home.importFailed"));
+        }
+    };
+
     const [actionsVisible, setActionsVisible] = useState(false);
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [organizeVisible, setOrganizeVisible] = useState(false);
@@ -394,6 +434,14 @@ export default function HomeScreen() {
                                 <Text style={styles.cancelSelectionText}>{t("common.cancel")}</Text>
                             </Pressable>
                         ) : (
+                            <View style={{ flexDirection: "row", gap: 8 }}>
+                            <Pressable
+                                style={styles.reminderHeaderBtn}
+                                onPress={handleAddFromGallery}
+                                accessibilityLabel={t("home.addFromGallery")}
+                            >
+                                <Ionicons name="images-outline" size={20} color={fg("#111")} />
+                            </Pressable>
                             <Pressable
                                 style={styles.reminderHeaderBtn}
                                 onPress={() => router.push("/reminders")}
@@ -407,6 +455,7 @@ export default function HomeScreen() {
                                     </View>
                                 )}
                             </Pressable>
+                            </View>
                         )}
                     </View>
 
@@ -505,6 +554,10 @@ export default function HomeScreen() {
                                 <Ionicons name="scan-outline" size={18} color="#fff" />
                                 <Text style={styles.emptyBtnText}>{t("home.emptyAction")}</Text>
                             </Pressable>
+                            <Pressable style={styles.emptyLinkBtn} onPress={handleAddFromGallery}>
+                                <Ionicons name="images-outline" size={16} color={fg("#2F80ED")} />
+                                <Text style={styles.emptyLinkText}>{t("home.addFromGallery")}</Text>
+                            </Pressable>
                         </View>
                     ) : (
                         <Text style={styles.empty}>{t("home.emptyNoResults")}</Text>
@@ -553,6 +606,15 @@ export default function HomeScreen() {
                         viewabilityConfig={viewabilityConfig}
                                     />
                 )}
+
+                <Modal visible={importing} transparent animationType="fade" onRequestClose={() => {}}>
+                    <View style={styles.importOverlay}>
+                        <View style={styles.importCard}>
+                            <ActivityIndicator color="#2F80ED" />
+                            <Text style={styles.importText}>{t("home.importing")}</Text>
+                        </View>
+                    </View>
+                </Modal>
 
                 {selectionMode && (
                     <View style={[styles.bulkBar, { bottom: Math.max(16, insets.bottom + 16) }]}>
@@ -817,6 +879,11 @@ const styles = themed({
     },
     emptyBtn: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#2F80ED", borderRadius: 14, paddingHorizontal: 20, paddingVertical: 12, marginTop: 18 },
     emptyBtnText: { color: "#fff", fontWeight: "800", fontSize: 14 },
+    emptyLinkBtn: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 10, marginTop: 6 },
+    emptyLinkText: { color: "#2F80ED", fontWeight: "700", fontSize: 14 },
+    importOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "center" },
+    importCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderRadius: 16, paddingHorizontal: 20, paddingVertical: 16 },
+    importText: { color: "#111", fontWeight: "700", fontSize: 14 },
     emptySteps: {
         width: "100%",
         marginTop: 16,

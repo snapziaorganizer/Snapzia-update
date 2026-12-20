@@ -99,6 +99,14 @@
       "@react-native-community/datetimepicker",
       "expo-tracking-transparency",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": false,
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-local-authentication",
         {
           "faceIDPermission": "SnapZia uses Face ID to unlock your secret folder."
